@@ -29,7 +29,7 @@ The temptation is to build everything (app store, CLI, provider API, bounties, j
 - [x] `opencult import dokploy` and `opencult index`
 
 ## Phase 3: Hosted tools + community
-- [x] Host browser tools: 8 tools at `<tool>.opencult.org`, built from pinned upstream sources without analytics
+- [x] Host browser tools: 8 tools at `<tool>.opencult.org`, built from pinned upstream sources without analytics ([OpenCult/hosted](https://github.com/OpenCult/hosted))
 - [ ] Run a few free hosted instances (on infra you already have, e.g. Dokploy VPS)
 - [ ] Reviews/comments (GitHub login)
 - [x] Feature requests and bug reports linked to the upstream project's issue tracker (GitHub, GitLab, Codeberg)

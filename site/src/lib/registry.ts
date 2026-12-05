@@ -49,10 +49,10 @@ export async function getAllListings(): Promise<Listing[]> {
 
 /** What the data badge says, in plain words (charter section 2). */
 export const POSTURE: Record<DataPosture, { label: string; detail: string; square: 'checked' | 'unreviewed' }> = {
-  'no-data': { label: 'Keeps nothing', detail: 'Collects nothing.', square: 'checked' },
-  'opt-in': { label: 'Asks first', detail: 'Collects only after you agree.', square: 'checked' },
-  disclosed: { label: 'Says what it keeps', detail: 'Collects only what it needs to run, and says what.', square: 'checked' },
-  unreviewed: { label: 'Not reviewed yet', detail: "We haven't checked what this keeps or sends home.", square: 'unreviewed' },
+  'no-data': { label: 'Collects no data', detail: 'Nothing is collected or sent anywhere.', square: 'checked' },
+  'opt-in': { label: 'Asks before collecting', detail: 'Collects data only after you say yes.', square: 'checked' },
+  disclosed: { label: 'Collects only what it needs', detail: 'Collects only the data it needs to run, and lists it.', square: 'checked' },
+  unreviewed: { label: 'Not reviewed yet', detail: "We haven't checked what data this collects.", square: 'unreviewed' },
 };
 
 export const link = (v: string | null | undefined) => (v && /^https?:\/\//.test(v) ? v : null);

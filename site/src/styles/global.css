@@ -147,7 +147,7 @@
   .sq { display: inline-block; width: 11px; height: 11px; flex: none; border: 1px solid currentColor; }
   .sq-checked { background: currentColor; }
   .sq-unreviewed { background: repeating-linear-gradient(-45deg, currentColor 0 1.5px, transparent 1.5px 4px); }
-  .sq-keeps { background: radial-gradient(currentColor 1px, transparent 1.4px) 0 0 / 3.5px 3.5px; }
+  .sq-timed { background: radial-gradient(currentColor 1px, transparent 1.4px) 0 0 / 3.5px 3.5px; }
 
   /* Skull: halftone on paper, bone on ink (the halftone inverts badly). */
   .skull-dark { display: none; }

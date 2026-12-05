@@ -15,7 +15,7 @@ Run the honest catalog: list only free tools, host free instances where we can, 
 
 ## Values
 - **Free means free.** No trials, tiers, or "contact sales". If any user has to pay to use it, it isn't listed.
-- **Your data stays yours.** Every listing and every hosted instance says what it keeps. Stateless is the default we aim for.
+- **Your data stays yours.** Every listing and every hosted instance says what data it collects. Stateless is the default we aim for.
 - **Checked or labelled.** We say "not reviewed yet" before we say anything we haven't checked.
 - **Open by default.** Code, manifests, review notes and brand assets are all public and reusable.
 - **Use before host.** The shortest path wins. A URL beats an install, and an install beats a server.
@@ -23,7 +23,7 @@ Run the honest catalog: list only free tools, host free instances where we can, 
 ## Personality
 Honest · Plain-spoken · Generous · Irreverent · Rigorous
 
-OpenCult is the friend who runs the community tool library: generous with their time, a little cheeky about the name on the door, and completely straight with you about what each tool does and what it keeps. The joke lives in the name and the community. The trust signals never joke.
+OpenCult is the friend who runs the community tool library: generous with their time, a little cheeky about the name on the door, and completely straight with you about what each tool does and what data it collects. The joke lives in the name and the community. The trust signals never joke.
 
 ## The name
 "Cult" is a risk and an asset. Used well, it means *the open cult*: a group of people who believe free should mean free, with "membership" that is open, voluntary and costs nothing. Rules: lean on it in community and contributor moments ("join the cult", membership cards, "dues: none, ever"). Never in trust surfaces (review status, data posture, errors).

@@ -39,9 +39,9 @@ Ink #000000, paper #FFFFFF, grey #6B6B6B (5.3:1 on white, for secondary text onl
 Status is drawn with the same squares, so it works without colour:
 - solid square: Checked
 - hatched square: Not reviewed yet
-- dotted square: keeps data for a set time
+- dotted square: deletes data after a set time
 
-Every listing shows its review status. The "keeps" line appears only once someone has actually checked it.
+Every listing shows its review status. The data line appears only once someone has checked it.
 
 ## Open
 - Juice's terms on ownership of generated output: not found (checked 2026-12-05). The final mark doesn't use the generated image, but confirm this before registering a trademark.

@@ -17,7 +17,7 @@ const suggest = `${REGISTRY_REPO}/issues/new?title=${encodeURIComponent('Suggest
   <section class="mx-auto grid max-w-6xl items-center gap-12 px-6 pt-16 pb-20 md:grid-cols-[1fr_380px] md:pt-24">
     <div class="min-w-0">
       <h1 class="font-mono text-[33px] leading-[1.05] sm:text-[55px] lg:text-[77px]">Free tools, actually free.</h1>
-      <p class="mt-8 max-w-[34ch] text-[20px] leading-snug">Open source tools that cost nothing and don't take your data.</p>
+      <p class="mt-8 max-w-[34ch] text-[20px] leading-snug">Open source tools that cost nothing and only collect data if you say yes.</p>
       <div class="mt-10"><Install client:load /></div>
     </div>
     <Skull class="mx-auto w-48 sm:w-72 md:w-full" />
@@ -35,15 +35,15 @@ const suggest = `${REGISTRY_REPO}/issues/new?title=${encodeURIComponent('Suggest
     <dl class="mt-10 grid border-t border-l border-foreground md:grid-cols-3">
       <div class="border-r border-b border-foreground p-6">
         <dt class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wide"><span class="sq sq-checked" aria-hidden="true"></span>Checked</dt>
-        <dd class="mt-3 text-[15px]">Someone checked the license, the cost and what it keeps.</dd>
+        <dd class="mt-3 text-[15px]">Someone checked the license, the cost and what data it collects.</dd>
       </div>
       <div class="border-r border-b border-foreground p-6">
         <dt><Status data="unreviewed" /></dt>
-        <dd class="mt-3 text-[15px]">Nobody has checked what this keeps or sends home yet.</dd>
+        <dd class="mt-3 text-[15px]">Nobody has checked what data this collects yet.</dd>
       </div>
       <div class="border-r border-b border-foreground p-6">
-        <dt class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wide"><span class="sq sq-keeps" aria-hidden="true"></span>Keeps data for a set time</dt>
-        <dd class="mt-3 text-[15px]">A hosted instance that deletes what it keeps on a schedule, like uploads after 24 hours.</dd>
+        <dt class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wide"><span class="sq sq-timed" aria-hidden="true"></span>Deletes data after a set time</dt>
+        <dd class="mt-3 text-[15px]">A hosted instance that deletes your data after a set time, like uploads after 24 hours.</dd>
       </div>
     </dl>
     <p class="mt-6 text-[15px]">The <a class="underline underline-offset-4" href={href('/charter/')}>charter</a> says what counts as free.</p>

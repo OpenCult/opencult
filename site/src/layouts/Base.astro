@@ -4,7 +4,7 @@ import Lockup from '../components/Lockup.astro';
 import DevDataToggle from '../components/DevDataToggle.astro';
 import { href, REGISTRY_REPO, REGISTRY_URL } from '../lib/registry';
 interface Props { title?: string; description?: string }
-const { title, description = "Open source tools that cost nothing and don't take your data. Install them, or run them yourself with one command." } = Astro.props;
+const { title, description = "Open source tools that cost nothing and only collect data if you say yes. Install them, or run them yourself with one command." } = Astro.props;
 const fullTitle = title ? `${title} · OpenCult` : 'OpenCult: free tools, actually free';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const card = new URL(href('social-card.png'), Astro.site);

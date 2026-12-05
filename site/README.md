@@ -10,4 +10,4 @@ npm run dev      # copies the icons from ../brand, then starts the dev server
 npm run build    # static site in dist/
 ```
 
-`SITE` and `BASE` override the canonical URL and base path (CI uses them to build for opencult.github.io/opencult).
+`SITE` and `BASE` override the canonical URL and base path. They default to https://opencult.org and `/`; the repo variables of the same names set them in CI.

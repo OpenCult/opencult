@@ -31,9 +31,8 @@ jobs:
         with:
           path: ./site
         env:
-          # Until opencult.org points at Pages: set the repo variables SITE=https://opencult.org and BASE=/ then.
-          SITE: ${{ vars.SITE || 'https://opencult.github.io' }}
-          BASE: ${{ vars.BASE || '/opencult' }}
+          SITE: ${{ vars.SITE || 'https://opencult.org' }}
+          BASE: ${{ vars.BASE || '/' }}
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

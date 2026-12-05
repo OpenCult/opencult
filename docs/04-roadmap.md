@@ -9,7 +9,8 @@ The temptation is to build everything (app store, CLI, provider API, bounties, j
 - [ ] Agree on the charter (`01-charter.md`) and answer the open questions
 
 ## Phase 1: Spec + registry + catalog site
-- [ ] `OpenCult/registry` repo with `listings/`, 15–25 hand-picked listings across kinds (web, compose, desktop, MCP)
+- [x] Registry layout, validation CI and index publishing (GitHub Pages), Dokploy import script; first 5 compose listings (all `unreviewed`)
+- [ ] Publish `OpenCult/registry`; grow to 15–25 listings across kinds (web, compose, desktop, MCP); review data practices
 - [x] JSON Schema for `opencult.toml` (generated from the Rust types) + CI validation
 - [ ] Static opencult.org catalog generated from `index.json`
 - **Done when:** someone can browse the catalog and follow an access method by hand.
@@ -19,11 +20,12 @@ The temptation is to build everything (app store, CLI, provider API, bounties, j
 - [x] `opencult-core`: answer resolution (precedence chain), generators, dependency questions, state, `DeployPlan`
 - [x] `opencult` CLI: `validate`, `schema`, `plan` (interactive or `--yes`, `--set`, `--answers`, `--state`)
 - [x] `opencult deploy` (local): compose + `.env` + dependency services via a Compose override, `docker compose up --wait`; `opencult down`
-- [ ] Run a real `deploy` end to end in CI (needs a Docker daemon)
+- [x] Real `deploy` end to end in CI (Umami + Postgres, heartbeat, redeploy, teardown)
 - [ ] `opencult` CLI: `search`, `info`, `install`
 - [ ] `jwt` generator
-- [ ] Distribute: GitHub Releases, Homebrew tap, npm (`npx opencult`, binaries via optionalDependencies, like esbuild/biome)
-- [ ] Dokploy import script for existing blueprints
+- [x] Release workflow: binaries for 5 platforms, GitHub release, crates.io / npm (launcher + `@opencult/cli-*`) / Homebrew when secrets exist
+- [ ] First tagged release (v0.1.0)
+- [x] `opencult import dokploy` and `opencult index`
 
 ## Phase 3: Hosted tools + community
 - [ ] Host browser tools on tools.opencult.org

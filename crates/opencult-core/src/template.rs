@@ -187,17 +187,27 @@ pub fn parse_ref(inner: &str) -> Result<Ref, String> {
             }
             Ok(Ref::Generator(Generator::Int { min, max }))
         }
-        "jwt" => {
-            let a =
-                arg.ok_or("`jwt` needs a secret and a payload, e.g. `${jwt:secret:payload}`")?;
-            let (secret, payload) = a
-                .split_once(':')
-                .ok_or(format!("`jwt:{a}`: expected SECRET:PAYLOAD"))?;
-            Ok(Ref::Generator(Generator::Jwt {
-                secret: secret.into(),
-                payload: payload.into(),
-            }))
-        }
+        // The forms Dokploy accepts: `jwt` (random secret, default claims), `jwt:N` (N random
+        // bytes as hex, not a token), `jwt:SECRET` and `jwt:SECRET:PAYLOAD`.
+        "jwt" => match arg {
+            Some(n) if !n.is_empty() && n.len() <= 3 && n.bytes().all(|b| b.is_ascii_digit()) => {
+                let n: u32 = n.parse().expect("1-3 digits");
+                if n == 0 {
+                    return Err("`jwt:0`: N must be at least 1".into());
+                }
+                Ok(Ref::Generator(Generator::Hex(n * 2)))
+            }
+            _ => {
+                let (secret, payload) = arg
+                    .unwrap_or("")
+                    .split_once(':')
+                    .unwrap_or((arg.unwrap_or(""), ""));
+                Ok(Ref::Generator(Generator::Jwt {
+                    secret: secret.into(),
+                    payload: payload.into(),
+                }))
+            }
+        },
         "hash" => alias("hex:N"),
         "randomPort" => alias("port"),
         "timestamps" | "timestampms" => alias("timestamp"),

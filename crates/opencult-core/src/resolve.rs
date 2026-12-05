@@ -652,8 +652,16 @@ impl Resolver<'_> {
                     let v = match self.prev.generated.get(&gkey) {
                         Some(v) => v.clone(),
                         None => {
-                            let key_value = self.env_or_literal(&secret_name, stack)?;
-                            let claims = self.env_or_literal(&payload_name, stack)?;
+                            let key_value = if secret_name.is_empty() {
+                                generate::hex(&mut *self.host, 64)
+                            } else {
+                                self.env_or_literal(&secret_name, stack)?
+                            };
+                            let claims = if payload_name.is_empty() {
+                                String::new()
+                            } else {
+                                self.env_or_literal(&payload_name, stack)?
+                            };
                             let now = generate::unix_seconds(&self.host.now())?;
                             generate::jwt(&key_value, &claims, now)?
                         }

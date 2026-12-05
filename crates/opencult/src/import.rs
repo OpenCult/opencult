@@ -259,8 +259,7 @@ impl Rewriter {
                 "${timestamp}".into()
             }
             // Dokploy's [variables] become [env] entries with the same names, so SECRET and PAYLOAD still resolve.
-            ("jwt", Some(a)) if a.contains(':') => format!("${{{inner}}}"),
-            ("jwt", _) => "${hex:64}".into(),
+            ("jwt", _) => format!("${{{inner}}}"),
             _ => {
                 self.notes
                     .insert(format!("unknown helper `${{{inner}}}` left as is"));

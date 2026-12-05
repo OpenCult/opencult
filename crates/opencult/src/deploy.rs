@@ -15,7 +15,7 @@ use std::process::{Command, ExitCode};
 
 use clap::Args;
 use opencult_core::generate::Host;
-use opencult_core::manifest::{Engine, QuestionKind, RequireMode};
+use opencult_core::manifest::{Engine, Question, QuestionKind, RequireMode};
 use opencult_core::resolve::{DeployPlan, PlannedDependency};
 use serde::{Deserialize, Serialize};
 use toml::Value;
@@ -88,12 +88,25 @@ fn deploy(args: DeployArgs) -> Result<ExitCode, String> {
     let previous = plan::read_state(&state_path, &manifest)?;
 
     // Locally the app is reached through a mapped port, so domain questions default to localhost.
-    let target_defaults: BTreeMap<String, Value> = manifest
+    let mut target_defaults: BTreeMap<String, Value> = manifest
         .questions
         .iter()
         .filter(|q| q.kind == QuestionKind::Domain)
         .map(|q| (q.id.clone(), Value::String("localhost".into())))
         .collect();
+    // A dry run only checks that the listing resolves to a compose project, so required questions
+    // nobody answered get a placeholder of the right type instead of failing. Nothing is started.
+    if args.dry_run {
+        for q in manifest
+            .questions
+            .iter()
+            .filter(|q| q.required && q.default.is_none())
+        {
+            target_defaults
+                .entry(q.id.clone())
+                .or_insert_with(|| dry_run_placeholder(q));
+        }
+    }
     let Some(resolution) = plan::gather(
         &manifest,
         &args.answer,
@@ -545,6 +558,20 @@ fn compose(dir: &Path, d: &Deployment, args: &[&str]) -> Result<bool, String> {
         .status()
         .map_err(|e| format!("couldn't run docker: {e}"))?;
     Ok(status.success())
+}
+
+/// What a dry run answers for a required question nobody answered.
+fn dry_run_placeholder(q: &Question) -> Value {
+    match q.kind {
+        QuestionKind::Email => Value::String("admin@example.com".into()),
+        QuestionKind::Url => Value::String("https://example.com".into()),
+        QuestionKind::Domain => Value::String("localhost".into()),
+        QuestionKind::Number => Value::Integer(q.min.map_or(1, |m| m.ceil() as i64)),
+        QuestionKind::Toggle => Value::Boolean(false),
+        QuestionKind::Select => Value::String(q.options.first().cloned().unwrap_or_default()),
+        // "1" works where an app expects a string and where it expects a number (a CPU limit, a count).
+        QuestionKind::Text | QuestionKind::Secret => Value::String("1".into()),
+    }
 }
 
 #[cfg(test)]

@@ -55,22 +55,9 @@ opencult export dokploy umami        # also: coolify, compose
 
 Run `opencult --help` or `opencult <command> --help` for every option. The website has the same deploy questions on each self-hostable tool's "Deploy" page.
 
-## Browser tools
+## Tools you can use in your browser
 
-OpenCult hosts copies of these open source tools. They run in your browser, and the files you open stay on your computer.
-
-| Tool | What it does |
-| --- | --- |
-| [BentoPDF](https://bentopdf.opencult.org) | Merge, split, compress and convert PDFs |
-| [Squoosh](https://squoosh.opencult.org) | Compress, convert and resize images |
-| [miniPaint](https://minipaint.opencult.org) | Crop, resize and edit images |
-| [Inpaint-web](https://inpaint-web.opencult.org) | Remove a watermark or object from an image by painting over it |
-| [Reframe](https://reframe.opencult.org) | Trim, crop, resize and convert videos |
-| [compress.lol](https://compresslol.opencult.org) | Shrink a video to fit Discord, WhatsApp or email |
-| [CyberChef](https://cyberchef.opencult.org) | Encode, decode, encrypt and analyse data |
-| [IT Tools](https://it-tools.opencult.org) | UUIDs, hashes, JSON and YAML formatters, and other developer tools |
-
-The copies are built without the analytics that some of the official sites load. [OpenCult/hosted](https://github.com/OpenCult/hosted) has the details.
+Some listings run in the browser with nothing to install. Find them at [opencult.org/online](https://opencult.org/online/) or with `opencult search --kind online`. OpenCult hosts free copies of some of these, without analytics, at `<tool>.opencult.org`; [OpenCult/hosted](https://github.com/OpenCult/hosted) lists them and shows how they are built.
 
 ## What qualifies for a listing
 

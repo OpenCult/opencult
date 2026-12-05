@@ -1,5 +1,6 @@
 mod deploy;
 mod discover;
+mod export;
 mod host;
 mod import;
 mod install;
@@ -56,6 +57,8 @@ enum Command {
     Deploy(deploy::DeployArgs),
     /// Stop a local deployment
     Down(deploy::DownArgs),
+    /// Write a listing as a Dokploy or Coolify import, or a plain compose bundle
+    Export(export::ExportArgs),
     /// Build the catalog index (JSON) from a directory of listings
     Index {
         #[arg(default_value = ".")]
@@ -81,6 +84,7 @@ fn main() -> ExitCode {
         Command::Plan(args) => plan::run(args),
         Command::Deploy(args) => deploy::run(args),
         Command::Down(args) => deploy::run_down(args),
+        Command::Export(args) => export::run(args),
         Command::Index { dir, out } => index(&dir, out.as_deref()),
         Command::Import(args) => import::run(args),
         Command::Schema => {

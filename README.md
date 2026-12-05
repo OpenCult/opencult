@@ -22,6 +22,7 @@ opencult search analytics            # find listings (--kind mcp|app|cli|skill|s
 opencult info umami                  # what it is, license, data posture, how to get it
 opencult install hushboard           # apps and CLIs: uses Homebrew, winget, Flatpak, npm, uv or Cargo
 opencult deploy umami                # self-host with Docker Compose; asks its questions first
+opencult export dokploy umami        # or coolify, or compose: a ready deployment for that platform
 ```
 
 OpenCult is a catalog, installer and deploy standard for open source software that is free to use — not freemium, not "free trial", not "free if we can sell your data".

@@ -363,7 +363,7 @@ fn engine_spec(d: &PlannedDependency, pw: &str) -> EngineSpec {
 
 /// Build compose.opencult.yml: dependency services, local port mappings, and depends_on so apps
 /// wait for healthy databases. Returns the YAML and the extra .env entries it references.
-fn override_compose(
+pub(crate) fn override_compose(
     plan: &DeployPlan,
     ports: &BTreeMap<(String, u16), u16>,
 ) -> (String, BTreeMap<String, String>) {
@@ -412,16 +412,27 @@ fn override_compose(
         healthy.push(&d.name);
     }
 
-    let mut app: BTreeMap<&str, Vec<String>> = BTreeMap::new();
+    // Every service with a domain needs its dependencies; locally it also gets a mapped port.
+    let mut app: BTreeMap<&str, Vec<String>> = plan
+        .domains
+        .iter()
+        .map(|d| (d.service.as_str(), Vec::new()))
+        .collect();
     for ((service, port), host_port) in ports {
         app.entry(service)
             .or_default()
             .push(format!("127.0.0.1:{host_port}:{port}"));
     }
     for (service, mappings) in &app {
-        services.push_str(&format!("  {service}:\n    ports:\n"));
-        for m in mappings {
-            services.push_str(&format!("      - {}\n", q(m)));
+        if mappings.is_empty() && healthy.is_empty() && shared_volumes.is_empty() {
+            continue;
+        }
+        services.push_str(&format!("  {service}:\n"));
+        if !mappings.is_empty() {
+            services.push_str("    ports:\n");
+            for m in mappings {
+                services.push_str(&format!("      - {}\n", q(m)));
+            }
         }
         if !healthy.is_empty() {
             services.push_str("    depends_on:\n");
@@ -488,7 +499,7 @@ fn defines_service(compose: &str, name: &str) -> bool {
 }
 
 /// Reject absolute paths and `..` so a manifest can't write outside its deployment.
-fn safe_relative(path: &str) -> Result<PathBuf, String> {
+pub(crate) fn safe_relative(path: &str) -> Result<PathBuf, String> {
     let p = Path::new(path);
     if p.components()
         .all(|c| matches!(c, Component::Normal(_) | Component::CurDir))

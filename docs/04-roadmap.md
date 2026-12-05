@@ -37,7 +37,8 @@ The temptation is to build everything (app store, CLI, provider API, bounties, j
 ## Phase 4: App + providers
 - [ ] Tauri desktop app over `opencult --json`
 - [ ] Core → WASM; deploy wizard on the website
-- [ ] Provider spec v0 (read the registry; providers give us a deploy endpoint) + one launch partner; Dokploy/Coolify exporters
+- [ ] Provider spec v0 (read the registry; providers give us a deploy endpoint) + one launch partner
+- [x] Dokploy/Coolify exporters: `opencult export dokploy|coolify|compose`
 
 ## Phase 5: Contributors
 - [ ] Profiles from GitHub contribution data

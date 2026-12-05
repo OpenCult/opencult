@@ -79,6 +79,7 @@ opencult info <id>               # listing details, badges, access methods
 opencult install <id>            # desktop/CLI apps → dispatch to brew/winget/flatpak/apt/npx
 opencult deploy <id> [--target local|dokploy|<provider>]   # asks questions, resolves plan, deploys
 opencult plan <id> --answers a.json --json   # just print the DeployPlan
+opencult export dokploy|coolify|compose <id> # a ready deployment for another platform
 opencult init / validate         # for template authors
 ```
 

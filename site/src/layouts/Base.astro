@@ -2,8 +2,7 @@
 import '../styles/global.css';
 import Lockup from '../components/Lockup.astro';
 import DevDataToggle from '../components/DevDataToggle.astro';
-import { href, REGISTRY_REPO, REGISTRY_URL } from '../lib/registry';
-interface Props { title?: string; description?: string }
+import { href, REGISTRY_REPO, REGISTRY_URL } from '../lib/registry';interface Props { title?: string; description?: string }
 const { title, description = "Open source tools that cost nothing and only collect data if you say yes. Install them, or run them yourself with one command." } = Astro.props;
 const fullTitle = title ? `${title} · OpenCult` : 'OpenCult: free tools, actually free';
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -38,11 +37,11 @@ const nav = [
   <body class="min-h-screen">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-foreground focus:px-3 focus:py-2 focus:text-background">Skip to content</a>
     <header class="border-b border-foreground">
-      <div class="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-5">
-        <a href={href('/')} class="shrink-0 text-foreground" aria-label="OpenCult home"><Lockup width={114} /></a>
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-3">
+        <a href={href('/')} class="flex min-h-11 shrink-0 items-center text-foreground" aria-label="OpenCult home"><Lockup width={114} /></a>
         <nav aria-label="Main">
           <ul class="flex font-mono text-[11px] uppercase sm:gap-1">
-            {nav.map((n) => <li class={n.wide ? 'hidden min-[380px]:block' : undefined}><a class="block px-2 py-2 sm:px-3 hover:bg-foreground hover:text-background focus-visible:bg-foreground focus-visible:text-background" href={n.href}>{n.label}</a></li>)}
+            {nav.map((n) => <li class={n.wide ? 'hidden min-[380px]:block' : undefined}><a class="flex min-h-11 items-center px-2 sm:px-3 hover:bg-foreground hover:text-background focus-visible:bg-foreground focus-visible:text-background" href={n.href}>{n.label}</a></li>)}
           </ul>
         </nav>
       </div>
@@ -54,11 +53,11 @@ const nav = [
           <Lockup width={114} />
           <p class="text-muted-foreground">Open source (MIT), with no analytics or cookies.</p>
         </div>
-        <ul class="flex flex-wrap gap-x-6 gap-y-2 font-mono text-[11px] uppercase sm:justify-end">
-          <li><a class="hover:underline focus-visible:underline" href="https://github.com/OpenCult/opencult">Source</a></li>
-          <li><a class="hover:underline focus-visible:underline" href={REGISTRY_REPO}>Registry</a></li>
-          <li><a class="hover:underline focus-visible:underline" href={REGISTRY_URL}>index.json</a></li>
-          <li><a class="hover:underline focus-visible:underline" href={href('/charter/')}>Charter</a></li>
+        <ul class="flex flex-wrap gap-x-6 font-mono text-[11px] uppercase sm:justify-end sm:self-start">
+          <li><a class="inline-flex min-h-11 items-center hover:underline focus-visible:underline" href="https://github.com/OpenCult/opencult">Source</a></li>
+          <li><a class="inline-flex min-h-11 items-center hover:underline focus-visible:underline" href={REGISTRY_REPO}>Registry</a></li>
+          <li><a class="inline-flex min-h-11 items-center hover:underline focus-visible:underline" href={REGISTRY_URL}>index.json</a></li>
+          <li><a class="inline-flex min-h-11 items-center hover:underline focus-visible:underline" href={href('/charter/')}>Charter</a></li>
         </ul>
       </div>
     </footer>

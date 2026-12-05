@@ -1,0 +1,25 @@
+---
+/** A shell command with a copy button, without React. Same look as CopyCommand.tsx, which the home page's install tabs use. */
+interface Props { command: string; label?: string }
+const { command, label = 'Copy' } = Astro.props;
+---
+<div class="flex items-stretch border border-foreground" data-copy={command}>
+  <pre class="min-w-0 flex-1 whitespace-pre-wrap px-4 py-3 font-mono text-[11px] leading-[22px] [overflow-wrap:anywhere]">{command.split('\n').map((line) => <div class="pl-[2ch] -indent-[2ch]"><span class="select-none text-muted-foreground">$ </span>{line}</div>)}</pre>
+  <button type="button" aria-live="polite" class="shrink-0 border-l border-foreground bg-foreground px-4 font-mono text-[11px] uppercase text-background hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground">{label}</button>
+</div>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('[data-copy]')) {
+    const button = box.querySelector('button')!;
+    const label = button.textContent;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(box.dataset.copy!);
+        button.textContent = 'Copied';
+        setTimeout(() => (button.textContent = label), 1600);
+      } catch {
+        // Clipboard can be blocked (http, iframes); the text stays selectable.
+      }
+    });
+  }
+</script>

@@ -17,7 +17,7 @@ export interface Listing {
   alternative_to: string[];
   requires: string[];
   questions: number;
-  access: { type: string; file?: string }[];
+  access: { type: string; file?: string; url?: string; host?: string }[];
   charter: { cost: string; data: DataPosture; notes?: string };
 }
 

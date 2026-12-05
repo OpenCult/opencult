@@ -14,17 +14,18 @@ const items: CatalogItem[] = listings.map((l) => ({
 const suggest = `${REGISTRY_REPO}/issues/new?title=${encodeURIComponent('Suggest a listing: ')}`;
 ---
 <Base>
-  <section class="mx-auto grid max-w-6xl items-center gap-12 px-6 pt-16 pb-20 md:grid-cols-[1fr_380px] md:pt-24">
+  <section class="hero mx-auto grid max-w-6xl items-center gap-12 px-6 md:grid-cols-[1fr_280px] lg:grid-cols-[1fr_340px]">
     <div class="min-w-0">
-      <h1 class="font-mono text-[33px] leading-[1.05] sm:text-[55px] lg:text-[77px]">Free tools, actually free.</h1>
+      <h1 class="hero-title font-mono leading-[1.05]">Free tools, actually free.</h1>
       <p class="mt-8 max-w-[34ch] text-[20px] leading-snug">Open source tools that cost nothing and only collect data if you say yes.</p>
       <div class="mt-10"><Install client:load /></div>
     </div>
-    <Skull class="mx-auto w-48 sm:w-72 md:w-full" />
+    <!-- Phones already show the skull in the header; here it would push the catalog off the first screen. -->
+    <div class="hero-skull hidden md:block"><Skull class="w-full" /></div>
   </section>
 
   <div class="border-t border-foreground"></div>
-  <section id="catalog" class="mx-auto max-w-6xl scroll-mt-8 px-6 pt-16">
+  <section id="catalog" class="mx-auto max-w-6xl scroll-mt-8 px-6 pt-12">
     <h2 class="mb-8 font-mono text-[33px] leading-none">Catalog</h2>
     <Catalog client:load items={items} suggestHref={suggest} />
   </section>
@@ -79,3 +80,16 @@ Stop it with: opencult down umami</pre>
     </div>
   </section>
 </Base>
+
+<style>
+  /* The catalog should start on the first screen, including 1280×720 laptops and phones. */
+  .hero { padding-block: 40px 48px; }
+  .hero-title { font-size: 33px; }
+  @media (min-width: 640px) { .hero-title { font-size: 55px; } }
+  @media (min-width: 768px) { .hero { padding-block: 72px 80px; } }
+  @media (min-width: 1024px) and (min-height: 821px) { .hero-title { font-size: 77px; } }
+  @media (min-width: 768px) and (max-height: 820px) {
+    .hero { padding-block: 40px 48px; }
+    .hero-skull { max-width: 240px; justify-self: end; }
+  }
+</style>

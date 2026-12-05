@@ -1,7 +1,5 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { Input } from '@/components/ui/input';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Status } from '@/components/Status';
 import type { DataPosture } from '@/lib/registry';
 
@@ -23,6 +21,8 @@ const PAGE = 60;
 /** Alternatives named on a card before "+N more". */
 const ALTERNATIVES = 3;
 
+const CategoryMenu = lazy(() => import('@/components/CategoryMenu'));
+
 const num = new Intl.NumberFormat('en');
 const plural = new Intl.PluralRules('en');
 const listings = (n: number) => `${num.format(n)} ${plural.select(n) === 'one' ? 'listing' : 'listings'}`;
@@ -34,7 +34,6 @@ export function Catalog({ items, suggestHref }: { items: CatalogItem[]; suggestH
   const [q, setQ] = useState('');
   const [cat, setCat] = useState<string | null>(null);
   const [limit, setLimit] = useState(PAGE);
-  const [moreOpen, setMoreOpen] = useState(false);
 
   // Most-used categories first, so the buttons cover most listings.
   const ranked = useMemo(() => {
@@ -46,7 +45,7 @@ export function Catalog({ items, suggestHref }: { items: CatalogItem[]; suggestH
   const rest = ranked.slice(TOP_CATEGORIES);
   const pickedFromRest = cat !== null && !top.includes(cat);
 
-  const choose = (c: string | null) => { setCat(c); setLimit(PAGE); setMoreOpen(false); };
+  const choose = (c: string | null) => { setCat(c); setLimit(PAGE); };
 
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matches = items.filter((i) => {
@@ -86,25 +85,9 @@ export function Catalog({ items, suggestHref }: { items: CatalogItem[]; suggestH
             <button type="button" title={cat!} aria-pressed onClick={() => choose(null)} className={chip}>{cat}</button>
           )}
           {rest.length > 0 && (
-            <Popover open={moreOpen} onOpenChange={setMoreOpen}>
-              <PopoverTrigger asChild>
-                <button type="button" className={chip}>More ({num.format(rest.length)})</button>
-              </PopoverTrigger>
-              <PopoverContent align="start" className="w-72 rounded-none border border-foreground p-0">
-                <Command>
-                  <CommandInput placeholder="Find a category" />
-                  <CommandList>
-                    <CommandEmpty>No category found.</CommandEmpty>
-                    {rest.map(([c, n]) => (
-                      <CommandItem key={c} value={c} onSelect={() => choose(c)} className="rounded-none font-mono text-[11px] uppercase">
-                        <span className="min-w-0 flex-1 truncate">{c}</span>
-                        <span className="text-muted-foreground">{num.format(n)}</span>
-                      </CommandItem>
-                    ))}
-                  </CommandList>
-                </Command>
-              </PopoverContent>
-            </Popover>
+            <Suspense fallback={<button type="button" className={chip} disabled>More ({num.format(rest.length)})</button>}>
+              <CategoryMenu rest={rest} chip={chip} onChoose={choose} />
+            </Suspense>
           )}
         </div>
       </div>

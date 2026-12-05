@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { CopyCommand } from '../../components/CopyCommand';
+import CopyCommand from '../../components/CopyCommand.astro';
 import { Status } from '../../components/Status';
 import { getAllListings, href, link, POSTURE, REGISTRY_REPO, type Listing } from '../../lib/registry';
 
@@ -14,6 +14,7 @@ const posture = POSTURE[l.charter.data];
 const manifest = `${REGISTRY_REPO}/tree/main/listings/${l.path}`;
 const report = `${REGISTRY_REPO}/issues/new?title=${encodeURIComponent(`${l.name}: `)}`;
 const hasCompose = l.access.some((a) => a.type === 'compose');
+const hosted = l.access.filter((a) => a.type === 'web' && link(a.url));
 const deploy = `git clone https://github.com/OpenCult/registry\ncd registry\nnpx opencult deploy listings/${l.path}`;
 // Long names step down a size so a single long word (changedetection.io) fits a 320px screen.
 const len = [...l.name].length;
@@ -21,6 +22,7 @@ const h1Size = len <= 10 ? 'text-[44px] sm:text-[66px]' : len <= 16 ? 'text-[33p
 const facts: [string, string][] = [
   ['License', l.license],
   ['Cost', l.charter.cost === 'free' ? 'Free' : l.charter.cost],
+  ...(hosted.length ? [] : [['Hosted', 'None yet'] as [string, string]]),
   ...(l.categories.length ? [[l.categories.length === 1 ? 'Category' : 'Categories', l.categories.join(', ')] as [string, string]] : []),
   ...(l.alternative_to.length ? [['Instead of', l.alternative_to.join(', ')] as [string, string]] : []),
   ...(l.requires.length ? [['Comes with', l.requires.join(', ')] as [string, string]] : []),
@@ -34,26 +36,32 @@ const links = [
 <Base title={l.name} description={`${l.name}: ${l.tagline}. ${posture.label}.`}>
   <div class="mx-auto max-w-6xl px-6 pt-12">
     <nav aria-label="Breadcrumb" class="font-mono text-[11px] uppercase text-muted-foreground">
-      <a class="hover:text-foreground hover:underline focus-visible:text-foreground focus-visible:underline" href={href('/#catalog')}>Catalog</a> / <span class="inline-block max-w-[28ch] truncate align-bottom text-foreground" aria-current="page" title={l.name}>{l.name}</span>
+      <a class="-my-4 inline-block py-4 hover:text-foreground hover:underline focus-visible:text-foreground focus-visible:underline" href={href('/#catalog')}>Catalog</a> / <span class="inline-block max-w-[28ch] truncate align-bottom text-foreground" aria-current="page" title={l.name}>{l.name}</span>
     </nav>
 
     <div class="mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div class="min-w-0">
         <h1 class={`font-mono leading-tight [overflow-wrap:anywhere] ${h1Size}`}>{l.name}</h1>
         <p class="mt-6 max-w-[48ch] text-[20px] leading-snug">{l.tagline}</p>
+        {/* On phones the status box drops below the commands; repeat the status here so it's on the first screen. */}
+        <a href="#status" class="mt-4 inline-flex min-h-11 items-center lg:hidden"><Status data={l.charter.data} /></a>
         {l.description && <p class="mt-4 max-w-[60ch] text-[17px]">{l.description}</p>}
 
-        <section class="mt-14">
-          <h2 class="font-mono text-[22px]">Use it now</h2>
-          <p class="mt-3 text-[15px] text-muted-foreground">No free hosted instance yet.</p>
-        </section>
+        {hosted.length > 0 && (
+          <section class="mt-14">
+            <h2 class="font-mono text-[22px]">Use it now</h2>
+            <ul class="mt-3 text-[15px]">
+              {hosted.map((a) => <li><a class="inline-flex min-h-11 items-center underline underline-offset-4" href={link(a.url)}>Open {l.name}{a.host && a.host !== 'opencult' ? ` (hosted by ${a.host})` : ''}</a></li>)}
+            </ul>
+          </section>
+        )}
 
-        <section class="mt-12">
+        <section class={hosted.length ? 'mt-12' : 'mt-14'}>
           <h2 class="font-mono text-[22px]">Run it yourself</h2>
           {hasCompose ? (
             <>
               <p class="mt-3 max-w-[60ch] text-[15px]">Needs Docker with the compose plugin.</p>
-              <div class="mt-5 max-w-2xl"><CopyCommand client:visible command={deploy} /></div>
+              <div class="mt-5 max-w-2xl"><CopyCommand command={deploy} /></div>
               <p class="mt-4 text-[15px] break-words text-muted-foreground">
                 Preview first with <code class="font-mono text-[13px] text-foreground">npx opencult plan listings/{l.path}</code>.
               </p>
@@ -64,7 +72,7 @@ const links = [
         </section>
       </div>
 
-      <aside class="h-fit border border-foreground">
+      <aside id="status" class="h-fit scroll-mt-8 border border-foreground">
         <div class="border-b border-foreground p-5">
           <Status data={l.charter.data} />
           <p class="mt-3 text-[15px]">{posture.detail}</p>
@@ -79,8 +87,8 @@ const links = [
           ))}
         </dl>
         <ul class="border-t border-foreground p-5 text-[15px]">
-          {links.map((x) => <li class="py-1"><a class="underline underline-offset-4" href={x.url}>{x.label}</a></li>)}
-          <li class="py-1"><a class="underline underline-offset-4" href={report}>Report a problem with this listing</a></li>
+          {links.map((x) => <li><a class="inline-flex min-h-11 items-center underline underline-offset-4" href={x.url}>{x.label}</a></li>)}
+          <li><a class="inline-flex min-h-11 items-center underline underline-offset-4" href={report}>Report a problem with this listing</a></li>
         </ul>
       </aside>
     </div>

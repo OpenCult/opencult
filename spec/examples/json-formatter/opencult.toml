@@ -1,0 +1,20 @@
+#:schema ../../opencult.schema.json
+# A browser-only tool: no deploy, no questions. Same manifest, different access.
+schema = "opencult/v0"
+
+[listing]
+id = "json-formatter"
+name = "JSON Formatter"
+tagline = "Format, validate and diff JSON in your browser"
+categories = ["developer-tools"]
+license = "MIT"
+source = "https://github.com/OpenCult/json-formatter"
+
+[listing.charter]
+cost = "free"
+data = "no-data"   # runs entirely client-side
+
+[[access]]
+type = "web"
+url = "https://tools.opencult.org/json"
+host = "opencult"

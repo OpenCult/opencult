@@ -1,0 +1,47 @@
+#:schema ../../opencult.schema.json
+# Example manifest, ported from Dokploy's blueprints/umami/template.toml.
+# The difference: the Postgres service isn't hard-coded. The template declares
+# that it needs a database, and the deployer picks "provision" or "existing".
+
+schema = "opencult/v0"
+
+[listing]
+id = "umami"
+name = "Umami"
+tagline = "Simple, privacy-focused web analytics"
+categories = ["analytics"]
+license = "MIT"
+source = "https://github.com/umami-software/umami"
+alternative_to = ["Google Analytics"]
+
+[listing.charter]
+cost = "free"
+data = "no-data"   # self-hosted: data never leaves your server
+
+[[access]]
+type = "compose"
+file = "docker-compose.yml"
+
+[[questions]]
+id = "domain"
+type = "domain"
+prompt = "Domain to serve Umami on"
+required = true
+
+[requires.db]
+engine = "postgres"
+version = ">=14"
+modes = ["provision", "existing"]
+default = "provision"
+
+[requires.db.bind]
+env.DATABASE_URL = "${db.url}"
+
+[env]
+DATABASE_TYPE = "postgresql"
+APP_SECRET = "${hex:64}"     # generated once, kept across redeploys
+
+[[domains]]
+service = "umami"
+port = 3000
+host = "${q.domain}"

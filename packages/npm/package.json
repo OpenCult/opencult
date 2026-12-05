@@ -1,0 +1,34 @@
+{
+  "name": "opencult",
+  "version": "0.0.1",
+  "description": "OpenCult CLI: discover, install and deploy free, open source tools. (Early placeholder; the real CLI is coming.)",
+  "keywords": [
+    "opencult",
+    "open-source",
+    "free",
+    "self-hosted",
+    "deploy",
+    "cli",
+    "mcp"
+  ],
+  "homepage": "https://opencult.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OpenCult/opencult.git"
+  },
+  "bugs": {
+    "url": "https://github.com/OpenCult/opencult/issues"
+  },
+  "license": "MIT",
+  "bin": {
+    "opencult": "bin/opencult.js"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,722 @@
+{
+  "$defs": {
+    "Access": {
+      "description": "One way to get or use a listing.",
+      "oneOf": [
+        {
+          "description": "Open it in a browser.",
+          "properties": {
+            "host": {
+              "default": null,
+              "description": "Who runs it: \"opencult\" or a provider's name.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "const": "web",
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "url"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Deploy with Docker Compose, locally or through a provider.",
+          "properties": {
+            "file": {
+              "default": "docker-compose.yml",
+              "type": "string"
+            },
+            "type": {
+              "const": "compose",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "cask": {
+              "default": false,
+              "type": "boolean"
+            },
+            "package": {
+              "type": "string"
+            },
+            "type": {
+              "const": "brew",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "package"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "package": {
+              "type": "string"
+            },
+            "type": {
+              "const": "winget",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "package"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "package": {
+              "type": "string"
+            },
+            "type": {
+              "const": "flatpak",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "package"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "package": {
+              "type": "string"
+            },
+            "type": {
+              "const": "apt",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "package"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "package": {
+              "type": "string"
+            },
+            "type": {
+              "const": "fdroid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "package"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Direct downloads per platform.",
+          "properties": {
+            "assets": {
+              "items": {
+                "$ref": "#/$defs/DownloadAsset"
+              },
+              "type": "array"
+            },
+            "type": {
+              "const": "download",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "assets"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "package": {
+              "type": "string"
+            },
+            "type": {
+              "const": "npx",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "package"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "package": {
+              "type": "string"
+            },
+            "type": {
+              "const": "uvx",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "package"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "package": {
+              "type": "string"
+            },
+            "type": {
+              "const": "cargo",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "package"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "An MCP server: a local command or a remote URL (exactly one).",
+          "properties": {
+            "command": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "transport": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/McpTransport"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "type": {
+              "const": "mcp",
+              "type": "string"
+            },
+            "url": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Bind": {
+      "additionalProperties": false,
+      "description": "How a dependency's connection details reach the app.",
+      "properties": {
+        "env": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "e.g. DATABASE_URL = \"${db.url}\" or DB_HOST = \"${db.host}\".",
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "Charter": {
+      "additionalProperties": false,
+      "description": "The charter claims a listing makes. Checked at review.",
+      "properties": {
+        "cost": {
+          "$ref": "#/$defs/Cost"
+        },
+        "data": {
+          "$ref": "#/$defs/DataPosture"
+        },
+        "notes": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "cost",
+        "data"
+      ],
+      "type": "object"
+    },
+    "Cost": {
+      "oneOf": [
+        {
+          "const": "free",
+          "description": "Free with no limits beyond what the software itself has.",
+          "type": "string"
+        },
+        {
+          "const": "free-fair-use",
+          "description": "Free for everyone, with the same fair-use limits for everyone (hosted APIs, MCPs).",
+          "type": "string"
+        }
+      ]
+    },
+    "DataPosture": {
+      "oneOf": [
+        {
+          "const": "no-data",
+          "description": "Collects nothing.",
+          "type": "string"
+        },
+        {
+          "const": "opt-in",
+          "description": "Collects only after explicit consent; telemetry off by default.",
+          "type": "string"
+        },
+        {
+          "const": "disclosed",
+          "description": "Collects only what it needs to run, says exactly what, never sells or shares it.",
+          "type": "string"
+        }
+      ]
+    },
+    "Domain": {
+      "additionalProperties": false,
+      "properties": {
+        "host": {
+          "type": "string"
+        },
+        "path": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "port": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "service": {
+          "description": "Compose service that receives the traffic.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "service",
+        "port",
+        "host"
+      ],
+      "type": "object"
+    },
+    "DownloadAsset": {
+      "additionalProperties": false,
+      "properties": {
+        "arch": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "os": {
+          "$ref": "#/$defs/Os"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "os",
+        "url"
+      ],
+      "type": "object"
+    },
+    "Engine": {
+      "enum": [
+        "postgres",
+        "mysql",
+        "mariadb",
+        "mongodb",
+        "redis",
+        "sqlite"
+      ],
+      "type": "string"
+    },
+    "Listing": {
+      "additionalProperties": false,
+      "description": "Catalog metadata, shared by every kind of listing.",
+      "properties": {
+        "alternative_to": {
+          "default": [],
+          "description": "Paid or proprietary products this is a free alternative to.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "categories": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "charter": {
+          "$ref": "#/$defs/Charter"
+        },
+        "description": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "homepage": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "Unique kebab-case id. In the registry it must equal the directory name.",
+          "type": "string"
+        },
+        "license": {
+          "description": "SPDX license id, e.g. \"MIT\", \"AGPL-3.0-only\".",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "source": {
+          "description": "https URL of the source code.",
+          "type": "string"
+        },
+        "tagline": {
+          "description": "One line, up to about 120 characters.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "tagline",
+        "license",
+        "source",
+        "charter"
+      ],
+      "type": "object"
+    },
+    "McpTransport": {
+      "enum": [
+        "stdio",
+        "http"
+      ],
+      "type": "string"
+    },
+    "Mount": {
+      "additionalProperties": false,
+      "properties": {
+        "content": {
+          "type": "string"
+        },
+        "path": {
+          "description": "Path inside the deployment where the file is written.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "content"
+      ],
+      "type": "object"
+    },
+    "Os": {
+      "enum": [
+        "macos",
+        "windows",
+        "linux",
+        "android",
+        "ios"
+      ],
+      "type": "string"
+    },
+    "Question": {
+      "additionalProperties": false,
+      "description": "A typed prompt whose answer feeds env vars and other values.",
+      "properties": {
+        "default": {
+          "default": null,
+          "description": "Used when left blank. A literal, a reference like \"admin@${q.domain}\", or a generator like \"${password:20}\"."
+        },
+        "env": {
+          "default": null,
+          "description": "Shorthand: put the answer in this env var.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "help": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "snake_case id. Referenced as `${q.<id>}`.",
+          "type": "string"
+        },
+        "max": {
+          "default": null,
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "min": {
+          "default": null,
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "options": {
+          "default": [],
+          "description": "Choices for type = \"select\".",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "required": {
+          "default": false,
+          "description": "The deployer must answer. Ignored when the question has a `default` or is hidden.",
+          "type": "boolean"
+        },
+        "type": {
+          "$ref": "#/$defs/QuestionKind"
+        },
+        "values": {
+          "default": null,
+          "description": "For toggles: the strings written for [on, off]. Default [\"true\", \"false\"].",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "when": {
+          "additionalProperties": true,
+          "default": null,
+          "description": "Show only when this matches earlier answers, e.g. { enable_email = true }.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "when_hidden": {
+          "default": null,
+          "description": "Value to use when the question is hidden. Without it, a hidden question's env var is left out."
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "prompt"
+      ],
+      "type": "object"
+    },
+    "QuestionKind": {
+      "enum": [
+        "text",
+        "secret",
+        "toggle",
+        "select",
+        "number",
+        "domain",
+        "url",
+        "email"
+      ],
+      "type": "string"
+    },
+    "RequireMode": {
+      "oneOf": [
+        {
+          "const": "provision",
+          "description": "Create it: a compose service locally, a managed instance on a provider.",
+          "type": "string"
+        },
+        {
+          "const": "existing",
+          "description": "Ask the deployer for a connection URL.",
+          "type": "string"
+        }
+      ]
+    },
+    "Requirement": {
+      "additionalProperties": false,
+      "description": "A dependency the template needs. The deployer picks how it's satisfied.",
+      "properties": {
+        "bind": {
+          "$ref": "#/$defs/Bind",
+          "default": {
+            "env": {}
+          }
+        },
+        "default": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RequireMode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "engine": {
+          "$ref": "#/$defs/Engine"
+        },
+        "modes": {
+          "default": [
+            "provision",
+            "existing"
+          ],
+          "description": "What the deployer may choose. Default: both.",
+          "items": {
+            "$ref": "#/$defs/RequireMode"
+          },
+          "type": "array"
+        },
+        "version": {
+          "default": null,
+          "description": "Version range, e.g. \">=14\".",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "when": {
+          "additionalProperties": true,
+          "default": null,
+          "description": "Only require this when it matches answers, e.g. { enable_queue = true }.",
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "engine"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "An OpenCult manifest: one listing, the ways to get it, and how to deploy it.",
+  "properties": {
+    "access": {
+      "default": [],
+      "description": "Ways to get or use this listing. At least one is required.",
+      "items": {
+        "$ref": "#/$defs/Access"
+      },
+      "type": "array"
+    },
+    "domains": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Domain"
+      },
+      "type": "array"
+    },
+    "env": {
+      "additionalProperties": true,
+      "default": {},
+      "description": "Environment variables with default values. Deployers can override any of them.",
+      "type": "object"
+    },
+    "listing": {
+      "$ref": "#/$defs/Listing"
+    },
+    "mounts": {
+      "default": [],
+      "description": "Files written before the services start.",
+      "items": {
+        "$ref": "#/$defs/Mount"
+      },
+      "type": "array"
+    },
+    "questions": {
+      "default": [],
+      "description": "Questions asked at deploy time. Asked in order; `when` may only refer to earlier ones.",
+      "items": {
+        "$ref": "#/$defs/Question"
+      },
+      "type": "array"
+    },
+    "requires": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Requirement"
+      },
+      "default": {},
+      "description": "Dependencies such as databases. The table key is the name used in references: `${db.url}`.",
+      "type": "object"
+    },
+    "schema": {
+      "description": "Spec version. Must be \"opencult/v0\".",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "listing"
+  ],
+  "title": "Manifest",
+  "type": "object"
+}

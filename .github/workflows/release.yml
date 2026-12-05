@@ -112,8 +112,8 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           node scripts/release.mjs npm dist "$version" npm-out
-          for dir in npm-out/platforms/*; do npm publish "$dir" --access public --provenance; done
-          npm publish npm-out/opencult --access public --provenance
+          for dir in ./npm-out/platforms/*; do npm publish "$dir" --access public --provenance; done
+          npm publish ./npm-out/opencult --access public --provenance
 
   homebrew:
     needs: release

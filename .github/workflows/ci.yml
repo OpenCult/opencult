@@ -27,13 +27,12 @@ jobs:
   e2e:
     name: Deploy Umami with Docker
     runs-on: ubuntu-latest
-    env:
-      DEPLOY_DIR: ${{ runner.temp }}/umami
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo build -p opencult
+      - run: echo "DEPLOY_DIR=$RUNNER_TEMP/umami" >> "$GITHUB_ENV"
       - name: Deploy
         run: ./target/debug/opencult deploy spec/examples/umami --yes --dir "$DEPLOY_DIR"
       - name: Umami answers on its local port
@@ -53,8 +52,7 @@ jobs:
           [ "$before" = "$after" ]
       - name: Logs on failure
         if: failure()
-        working-directory: ${{ env.DEPLOY_DIR }}
-        run: docker compose -p opencult-umami -f docker-compose.yml -f compose.opencult.yml logs --tail 200 || true
+        run: cd "$DEPLOY_DIR" && docker compose -p opencult-umami -f docker-compose.yml -f compose.opencult.yml logs --tail 200 || true
       - name: Tear down
         if: always()
         run: ./target/debug/opencult down "$DEPLOY_DIR" --volumes || true

@@ -1,0 +1,29 @@
+schema_version: 1
+slug: opencult
+name: OpenCult
+one_liner: A catalog of genuinely free software: use it on a free hosted instance, install it, or run it yourself.
+tagline: "Free tools, actually free."
+archetype: "Everyman + Rebel (the honest insider)"
+mark: "halftone pixel skull (assets/logo)"
+status: draft
+stage: "pre-launch"
+industry: "software distribution / open source"
+languages: [en]
+links:
+  domain: "opencult.org"
+  repo: "https://github.com/OpenCult/opencult"
+created: 2026-12-05
+updated: 2026-12-05
+version: 1
+artifacts:
+  context: true
+  naming: false
+  strategy: true
+  architecture: false
+  identity: true
+  voice: true
+  messaging: true
+  positioning: true
+  story: false
+  guidelines: false
+  audit: false

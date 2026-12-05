@@ -69,6 +69,9 @@ export const POSTURE: Record<DataPosture, { label: string; detail: string; squar
   unreviewed: { label: 'Not reviewed yet', detail: "We haven't checked what data this collects.", square: 'unreviewed' },
 };
 
+/** Attributes for links that leave the site: open in a new tab, without giving that tab window.opener. */
+export const EXTERNAL = { target: '_blank', rel: 'noopener noreferrer' } as const;
+
 export const link = (v: string | null | undefined) => (v && /^https?:\/\//.test(v) ? v : null);
 
 /** Joins a path onto the configured base (/ on opencult.org, /opencult on github.io). */

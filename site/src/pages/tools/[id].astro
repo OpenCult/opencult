@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import BrandIcon from '../../components/BrandIcon.astro';
 import CopyCommand from '../../components/CopyCommand.astro';
 import { Status } from '../../components/Status';
-import { getAllListings, href, link, POSTURE, REGISTRY_REPO, type Access, type Listing } from '../../lib/registry';
+import { EXTERNAL, getAllListings, href, link, POSTURE, REGISTRY_REPO, type Access, type Listing } from '../../lib/registry';
 
 export async function getStaticPaths() {
   const listings = await getAllListings();
@@ -98,7 +98,7 @@ const links = [
           <section class="mt-14">
             <h2 class="font-mono text-[22px]">Use it now</h2>
             <ul class="mt-3 text-[15px]">
-              {hosted.map((a) => <li><a class="inline-flex min-h-11 items-center underline underline-offset-4" href={link(a.url)}>Open {l.name}{a.host && a.host !== 'opencult' ? ` (hosted by ${a.host})` : ''}</a></li>)}
+              {hosted.map((a) => <li><a class="inline-flex min-h-11 items-center underline underline-offset-4" href={link(a.url)} {...EXTERNAL}>Open {l.name}{a.host && a.host !== 'opencult' ? ` (hosted by ${a.host})` : ''}<span class="sr-only"> (opens in a new tab)</span></a></li>)}
             </ul>
           </section>
         )}
@@ -124,7 +124,7 @@ const links = [
                       <ul>
                         {g.files.map((f) => (
                           <li>
-                            <a class="mr-2 inline-flex min-h-11 items-center gap-2 underline underline-offset-4 [overflow-wrap:anywhere]" href={f.url}>{'icon' in f && <BrandIcon name={f.icon as string} class="size-3.5" />}{f.label ?? fileName(f.url)}</a>
+                            <a class="mr-2 inline-flex min-h-11 items-center gap-2 underline underline-offset-4 [overflow-wrap:anywhere]" href={f.url} {...EXTERNAL}>{'icon' in f && <BrandIcon name={f.icon as string} class="size-3.5" />}{f.label ?? fileName(f.url)}<span class="sr-only"> (opens in a new tab)</span></a>
                             {f.arch && <span class="font-mono text-[11px] uppercase text-muted-foreground">{f.arch}</span>}
                           </li>
                         ))}
@@ -170,8 +170,8 @@ const links = [
           ))}
         </dl>
         <ul class="border-t border-foreground p-5 text-[15px]">
-          {links.map((x) => <li><a class="inline-flex min-h-11 items-center underline underline-offset-4" href={x.url}>{x.label}</a></li>)}
-          <li><a class="inline-flex min-h-11 items-center underline underline-offset-4" href={report}>Report a problem with this listing</a></li>
+          {links.map((x) => <li><a class="inline-flex min-h-11 items-center underline underline-offset-4" href={x.url} {...EXTERNAL}>{x.label}<span class="sr-only"> (opens in a new tab)</span></a></li>)}
+          <li><a class="inline-flex min-h-11 items-center underline underline-offset-4" href={report} {...EXTERNAL}>Report a problem with this listing<span class="sr-only"> (opens in a new tab)</span></a></li>
         </ul>
       </aside>
     </div>

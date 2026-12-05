@@ -98,7 +98,7 @@ const links = [
           <section class="mt-14">
             <h2 class="font-mono text-[22px]">Use it now</h2>
             <ul class="mt-3 text-[15px]">
-              {hosted.map((a) => <li><a class="inline-flex min-h-11 items-center underline underline-offset-4" href={link(a.url)} {...EXTERNAL}>Open {l.name}{a.host && a.host !== 'opencult' ? ` (hosted by ${a.host})` : ''}</a></li>)}
+              {hosted.map((a) => <li><a class="inline-flex min-h-11 items-center underline underline-offset-4" href={link(a.url)} {...EXTERNAL}>{a.label ?? `Open ${l.name}`}{a.host && a.host !== 'opencult' ? ` (hosted by ${a.host})` : ''}</a></li>)}
             </ul>
           </section>
         )}

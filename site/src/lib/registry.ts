@@ -26,6 +26,7 @@ export interface Access {
   file?: string;
   url?: string;
   host?: string;
+  label?: string;
   package?: string;
   cask?: boolean;
   command?: string;

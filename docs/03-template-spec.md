@@ -36,7 +36,7 @@ Each entry is one way to get the thing. A listing needs at least one.
 
 | `type` | Fields | Used by |
 |---|---|---|
-| `web` | `url`, `host` (`opencult` or a provider name) | website "Open" button |
+| `web` | `url`, `host` (`opencult` or a provider name), optional `label` (link text, up to 60 characters) | website "Use it now" link |
 | `compose` | `file` (default `docker-compose.yml`) | `opencult deploy`, provider API |
 | `brew` / `winget` / `flatpak` / `apt` / `fdroid` | `package`, optional `cask = true` | `opencult install` |
 | `download` | `[[access.assets]]` with `os`, `url`, optional `arch` and `label` (when the file name doesn't say what it is) | app + website |

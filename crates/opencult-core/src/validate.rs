@@ -267,11 +267,20 @@ pub const CATEGORIES: &[&str] = &[
 
 fn check_access(a: &Access, p: &str, d: &mut Vec<Diagnostic>) {
     match a {
-        Access::Web { url, .. } => {
+        Access::Web { url, label, .. } => {
             if !url.starts_with("https://") {
                 d.push(Diagnostic::error(
                     format!("{p}.url"),
                     "url must start with https://",
+                ));
+            }
+            if label
+                .as_deref()
+                .is_some_and(|s| s.trim().is_empty() || s.chars().count() > 60)
+            {
+                d.push(Diagnostic::error(
+                    format!("{p}.label"),
+                    "label must be 1 to 60 characters",
                 ));
             }
         }
@@ -830,6 +839,17 @@ type = "compose"
                 .any(|x| x.is_error() && x.to_string().contains("under 40")),
             "{d:?}"
         );
+    }
+
+    #[test]
+    fn web_labels_are_short() {
+        let ok = "\n[[access]]\ntype = \"web\"\nurl = \"https://a.example\"\nlabel = \"Open the iPhone web app\"\n";
+        assert!(errors(ok).is_empty(), "{:?}", errors(ok));
+        let long = format!(
+            "\n[[access]]\ntype = \"web\"\nurl = \"https://a.example\"\nlabel = \"{}\"\n",
+            "x".repeat(61)
+        );
+        assert!(has(&errors(&long), "1 to 60 characters"));
     }
 
     #[test]

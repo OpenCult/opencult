@@ -99,6 +99,9 @@ pub enum Access {
         /// Who runs it: "opencult" or a provider's name.
         #[serde(default)]
         host: Option<String>,
+        /// Link text when "Open <name>" isn't enough (e.g. "Open the iPhone web app").
+        #[serde(default)]
+        label: Option<String>,
     },
     /// Deploy with Docker Compose, locally or through a provider.
     Compose {

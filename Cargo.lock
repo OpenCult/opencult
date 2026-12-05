@@ -404,7 +404,7 @@ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
 name = "opencult"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "clap",
  "getrandom 0.4.3",
@@ -419,7 +419,7 @@ dependencies = [
 
 [[package]]
 name = "opencult-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "hmac",
  "schemars",
@@ -431,7 +431,7 @@ dependencies = [
 
 [[package]]
 name = "opencult-wasm"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "opencult-core",
  "serde",

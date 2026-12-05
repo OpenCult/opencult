@@ -14,7 +14,7 @@ name = "opencult"
 path = "src/main.rs"
 
 [dependencies]
-opencult-core = { path = "../opencult-core", version = "0.1.1" }
+opencult-core = { path = "../opencult-core", version = "0.1.2" }
 clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true

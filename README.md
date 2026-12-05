@@ -7,7 +7,7 @@
 
 **Free tools, actually free.** [opencult.org](https://opencult.org)
 
-OpenCult lists open source software that costs nothing to use: no trial, no paid tier, no catch. Every listing tells you how to get the tool (open it in your browser, install it, or run it on your own server) and what data it collects. If we haven't checked a listing yet, its page says so.
+OpenCult lists open source software that costs nothing to use. None of the listed tools has a trial period or a paid tier. Every listing tells you how to get the tool (open it in your browser, install it, or run it on your own server) and what data it collects. If we haven't checked a listing yet, its page says so.
 
 ## Use a tool now
 

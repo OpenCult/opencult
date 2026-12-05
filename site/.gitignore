@@ -25,3 +25,4 @@ pnpm-debug.log*
 
 # copied from ../brand by scripts/sync-brand.mjs
 public/
+public/wasm/

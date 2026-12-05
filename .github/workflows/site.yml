@@ -5,9 +5,9 @@ name: Site
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'brand/**', 'docs/01-charter.md', '.github/workflows/site.yml']
+    paths: ['site/**', 'brand/**', 'docs/01-charter.md', 'crates/opencult-core/**', 'crates/opencult-wasm/**', '.github/workflows/site.yml']
   pull_request:
-    paths: ['site/**', 'brand/**', 'docs/01-charter.md', '.github/workflows/site.yml']
+    paths: ['site/**', 'brand/**', 'docs/01-charter.md', 'crates/opencult-core/**', 'crates/opencult-wasm/**', '.github/workflows/site.yml']
   schedule:
     - cron: '17 6 * * *'
   workflow_dispatch:
@@ -26,6 +26,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # The deploy wizard runs opencult-core in the browser (site/public/wasm).
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: wasm-bindgen version (must match the crate's, from Cargo.lock)
+        id: wb
+        run: echo "version=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"$/\1/p')" >> "$GITHUB_OUTPUT"
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@${{ steps.wb.outputs.version }}
+      - run: site/scripts/build-wasm.sh
       - name: Install, build and upload
         uses: withastro/action@v6
         with:

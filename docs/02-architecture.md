@@ -135,9 +135,9 @@ There's no OpenCult API to call. A provider reads the published registry (`index
 https://provider.example/deploy?registry=https://opencult.github.io/registry/index.json&listing=umami
 ```
 
-The website links "Deploy on <provider>" to it. From there it's the provider's flow: it fetches the listing's files, asks the listing's questions in its own UI, and deploys. To resolve answers exactly like `opencult deploy` does, it can embed `opencult-core` (Rust or WASM) and let a template's `[requires.postgres]` bind to its managed Postgres.
+The website links "Deploy on <provider>" to it ([spec/providers.md](../spec/providers.md) has the details). From there it's the provider's flow: it fetches the listing's files, asks the listing's questions in its own UI, and deploys. To resolve answers exactly like `opencult deploy` does, it can embed `opencult-core` (Rust, or WASM through `crates/opencult-wasm`) and let a template's `[requires.postgres]` bind to its managed Postgres.
 
-Export adapters (Dokploy template, Coolify, plain compose + `.env`) come almost for free once `DeployPlan` exists.
+For platforms that already import something, `opencult export dokploy|coolify|compose` turns a `DeployPlan` into a Dokploy import, a Coolify compose file plus `.env`, or a plain compose bundle.
 
 ### 7. Contributions, perks, bounties (later)
 

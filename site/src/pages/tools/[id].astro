@@ -3,7 +3,8 @@ import Base from '../../layouts/Base.astro';
 import BrandIcon from '../../components/BrandIcon.astro';
 import CopyCommand from '../../components/CopyCommand.astro';
 import { Status } from '../../components/Status';
-import { EXTERNAL, getAllListings, href, link, POSTURE, REGISTRY_REPO, type Access, type Listing } from '../../lib/registry';
+import { EXTERNAL, getAllListings, href, link, POSTURE, REGISTRY_REPO, REGISTRY_URL, type Access, type Listing } from '../../lib/registry';
+import { deployUrl, PROVIDERS } from '../../lib/providers';
 
 export async function getStaticPaths() {
   const listings = await getAllListings();
@@ -61,7 +62,8 @@ const downloads = Object.keys(OS_NAMES)
   .map((os) => ({ os, name: OS_NAMES[os], files: assets.filter((x) => x.os === os) }))
   .filter((g) => g.files.length);
 const installable = commands.length > 0 || downloads.length > 0;
-const deploy = `git clone https://github.com/OpenCult/registry\ncd registry\nnpx opencult deploy listings/${l.path}`;
+const deploy = `npx opencult deploy ${l.id}`;
+const providers = PROVIDERS.map((p) => ({ name: p.name, url: deployUrl(p, REGISTRY_URL, l.id) }));
 // Long names step down a size so a single long word (changedetection.io) fits a 320px screen.
 const len = [...l.name].length;
 const h1Size = len <= 10 ? 'text-[44px] sm:text-[66px]' : len <= 16 ? 'text-[33px] sm:text-[55px]' : len <= 24 ? 'text-[22px] sm:text-[44px]' : 'text-[22px] sm:text-[33px]';
@@ -156,8 +158,13 @@ const upstream = issuesBase
               <p class="mt-3 max-w-[60ch] text-[15px]">Needs Docker with the compose plugin.</p>
               <div class="mt-5 max-w-2xl"><CopyCommand command={deploy} /></div>
               <p class="mt-4 text-[15px] break-words text-muted-foreground">
-                Preview first with <code class="font-mono text-[13px] text-foreground">npx opencult plan listings/{l.path}</code>.
+                Preview first with <code class="font-mono text-[13px] text-foreground">npx opencult plan {l.id}</code>, or <a class="underline underline-offset-4 text-foreground" href={href(`/tools/${l.id}/deploy/`)}>answer its questions in your browser</a>.
               </p>
+              {providers.length > 0 && (
+                <ul class="mt-4 text-[15px]">
+                  {providers.map((p) => <li><a class="inline-flex min-h-11 items-center underline underline-offset-4" href={p.url} {...EXTERNAL}>Deploy on {p.name}</a></li>)}
+                </ul>
+              )}
             </>
           ) : (
             <p class="mt-3 text-[15px] text-muted-foreground">No self-hosting recipe yet.</p>

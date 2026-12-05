@@ -1,0 +1,32 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { DeployWizard } from '../../../components/DeployWizard';
+import { getAllListings, href, REGISTRY_URL, type Listing } from '../../../lib/registry';
+import { deployUrl, PROVIDERS } from '../../../lib/providers';
+
+export async function getStaticPaths() {
+  const listings = await getAllListings();
+  return listings
+    .filter((l) => l.access.some((a) => a.type === 'compose'))
+    .map((listing) => ({ params: { id: listing.id }, props: { listing } }));
+}
+
+const { listing: l } = Astro.props as { listing: Listing };
+// Listing files are published next to the index: <index dir>/<path>/<file>.
+const manifestUrl = new URL(`${l.path}/opencult.toml`, REGISTRY_URL).toString();
+const providers = PROVIDERS.map((p) => ({ name: p.name, url: deployUrl(p, REGISTRY_URL, l.id) }));
+---
+<Base title={`Set up ${l.name}`} description={`Answer ${l.name}'s setup questions in your browser and get a ready deploy plan.`}>
+  <div class="mx-auto max-w-6xl px-6 pt-12">
+    <nav aria-label="Breadcrumb" class="font-mono text-[11px] uppercase text-muted-foreground">
+      <a class="-my-4 inline-block py-4 hover:text-foreground hover:underline focus-visible:text-foreground focus-visible:underline" href={href('/#catalog')}>Catalog</a> /
+      <a class="-my-4 inline-block py-4 hover:text-foreground hover:underline focus-visible:text-foreground focus-visible:underline" href={href(`/tools/${l.id}/`)}>{l.name}</a> /
+      <span class="text-foreground" aria-current="page">Set up</span>
+    </nav>
+    <h1 class="mt-8 font-mono text-[33px] leading-tight sm:text-[44px]">Set up {l.name}</h1>
+    <p class="mt-4 max-w-[60ch] text-[17px]">The same questions <code class="font-mono text-[15px]">opencult deploy</code> asks, answered here. Everything runs in this page, so passwords never leave it.</p>
+    <div class="mt-10">
+      <DeployWizard client:load id={l.id} name={l.name} manifestUrl={manifestUrl} wasmUrl={href('/wasm/')} providers={providers} />
+    </div>
+  </div>
+</Base>

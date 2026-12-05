@@ -1,0 +1,12 @@
+---
+// Dev-only: the home page rendered with each worst-case fixture (lib/fixtures.ts). Builds produce no pages here.
+import Home from '../../components/Home.astro';
+import { FIXTURES, type FixtureKind } from '../../lib/fixtures';
+
+export function getStaticPaths() {
+  if (!import.meta.env.DEV) return [];
+  return Object.keys(FIXTURES).map((data) => ({ params: { data } }));
+}
+const listings = FIXTURES[Astro.params.data as FixtureKind];
+---
+<Home listings={listings} />

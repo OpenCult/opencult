@@ -37,11 +37,21 @@ export function getIndex(): Promise<Index> {  index ??= fetch(REGISTRY_URL).then
   return index;
 }
 
+/** Every listing a page could be asked for: the real index plus, in dev, all fixtures. */
+export async function getAllListings(): Promise<Listing[]> {
+  const real = (await getIndex()).listings;
+  if (!import.meta.env.DEV) return real;
+  const { FIXTURES } = await import('./fixtures');
+  const seen = new Map(real.map((l) => [l.id, l]));
+  for (const l of Object.values(FIXTURES).flat()) if (!seen.has(l.id)) seen.set(l.id, l);
+  return [...seen.values()];
+}
+
 /** What the data badge says, in plain words (charter section 2). */
 export const POSTURE: Record<DataPosture, { label: string; detail: string; square: 'checked' | 'unreviewed' }> = {
-  'no-data': { label: 'Keeps nothing', detail: 'Collects nothing. Runs on your machine or server.', square: 'checked' },
-  'opt-in': { label: 'Asks first', detail: 'Collects only after you agree. Telemetry is off by default.', square: 'checked' },
-  disclosed: { label: 'Says what it keeps', detail: 'Collects what it needs to run, says exactly what, and never sells or shares it.', square: 'checked' },
+  'no-data': { label: 'Keeps nothing', detail: 'Collects nothing.', square: 'checked' },
+  'opt-in': { label: 'Asks first', detail: 'Collects only after you agree.', square: 'checked' },
+  disclosed: { label: 'Says what it keeps', detail: 'Collects only what it needs to run, and says what.', square: 'checked' },
   unreviewed: { label: 'Not reviewed yet', detail: "We haven't checked what this keeps or sends home.", square: 'unreviewed' },
 };
 

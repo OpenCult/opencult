@@ -1,9 +1,10 @@
 ---
 import '../styles/global.css';
 import Lockup from '../components/Lockup.astro';
+import DevDataToggle from '../components/DevDataToggle.astro';
 import { href, REGISTRY_REPO, REGISTRY_URL } from '../lib/registry';
 interface Props { title?: string; description?: string }
-const { title, description = 'Free tools, actually free. Open source tools you can use without paying, and without handing over your data. Install them, or run them yourself in one command.' } = Astro.props;
+const { title, description = "Open source tools that cost nothing and don't take your data. Install them, or run them yourself with one command." } = Astro.props;
 const fullTitle = title ? `${title} · OpenCult` : 'OpenCult: free tools, actually free';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const card = new URL(href('social-card.png'), Astro.site);
@@ -51,7 +52,7 @@ const nav = [
       <div class="mx-auto grid max-w-6xl gap-8 px-6 py-10 text-[15px] sm:grid-cols-[1fr_auto]">
         <div class="space-y-2">
           <Lockup width={114} />
-          <p class="text-muted-foreground">Open source (MIT). No analytics, no cookies, no ads on this site.</p>
+          <p class="text-muted-foreground">Open source (MIT), with no analytics or cookies.</p>
         </div>
         <ul class="flex flex-wrap gap-x-6 gap-y-2 font-mono text-[11px] uppercase sm:justify-end">
           <li><a class="hover:underline focus-visible:underline" href="https://github.com/OpenCult/opencult">Source</a></li>
@@ -61,5 +62,6 @@ const nav = [
         </ul>
       </div>
     </footer>
+    {import.meta.env.DEV && <DevDataToggle />}
   </body>
 </html>

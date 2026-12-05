@@ -2,10 +2,10 @@
 import Base from '../../layouts/Base.astro';
 import { CopyCommand } from '../../components/CopyCommand';
 import { Status } from '../../components/Status';
-import { getIndex, href, link, POSTURE, REGISTRY_REPO, type Listing } from '../../lib/registry';
+import { getAllListings, href, link, POSTURE, REGISTRY_REPO, type Listing } from '../../lib/registry';
 
 export async function getStaticPaths() {
-  const { listings } = await getIndex();
+  const listings = await getAllListings();
   return listings.map((listing) => ({ params: { id: listing.id }, props: { listing } }));
 }
 
@@ -28,7 +28,7 @@ const links = [
   { label: 'Manifest', url: manifest },
 ].filter((x) => x.url);
 ---
-<Base title={l.name} description={`${l.name}: ${l.tagline}. ${posture.label}. Run it yourself with one command.`}>
+<Base title={l.name} description={`${l.name}: ${l.tagline}. ${posture.label}.`}>
   <div class="mx-auto max-w-6xl px-6 pt-12">
     <nav aria-label="Breadcrumb" class="font-mono text-[11px] uppercase text-muted-foreground">
       <a class="hover:text-foreground hover:underline focus-visible:text-foreground focus-visible:underline" href={href('/#catalog')}>Catalog</a> / <span class="text-foreground" aria-current="page">{l.name}</span>
@@ -49,12 +49,10 @@ const links = [
           <h2 class="font-mono text-[22px]">Run it yourself</h2>
           {hasCompose ? (
             <>
-              <p class="mt-3 max-w-[60ch] text-[15px]">
-                Needs Docker with the compose plugin. Asks {l.questions} {l.questions === 1 ? 'question' : 'questions'}, generates the secrets, and starts it on this machine.
-              </p>
+              <p class="mt-3 max-w-[60ch] text-[15px]">Needs Docker with the compose plugin.</p>
               <div class="mt-5 max-w-2xl"><CopyCommand client:visible command={deploy} /></div>
               <p class="mt-4 text-[15px] break-words text-muted-foreground">
-                To only see what it would set up, run <code class="font-mono text-[13px] text-foreground">npx opencult plan listings/{l.path}</code> instead.
+                Preview first with <code class="font-mono text-[13px] text-foreground">npx opencult plan listings/{l.path}</code>.
               </p>
             </>
           ) : (

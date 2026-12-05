@@ -58,10 +58,8 @@ export function Catalog({ items, suggestHref }: { items: CatalogItem[]; suggestH
 
       {shown.length === 0 ? (
         <div className="mt-6 border border-dashed border-foreground p-8">
-          <p className="text-[17px]">Nothing matches that yet.</p>
-          <p className="mt-2 text-[15px] text-muted-foreground">
-            Know a free tool that belongs here? <a className="underline underline-offset-4 text-foreground" href={suggestHref}>Suggest it</a>.
-          </p>
+          <p className="text-[17px]">Nothing matches.</p>
+          <p className="mt-2 text-[15px]"><a className="underline underline-offset-4" href={suggestHref}>Suggest a tool</a></p>
         </div>
       ) : (
         <ul className="mt-6 grid border-t border-l border-foreground sm:grid-cols-2 lg:grid-cols-3">

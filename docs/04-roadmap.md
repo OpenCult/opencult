@@ -3,14 +3,15 @@
 The temptation is to build everything (app store, CLI, provider API, bounties, job board) at once. The order below gets something useful live at every step, and each phase is the foundation for the next.
 
 ## Phase 0: Lock it down (this week)
-- [ ] Publish `opencult` placeholder to npm (`packages/npm`)
-- [ ] Create the `@opencult` org on npmjs.com (free for public packages)
-- [ ] Claim `opencult` on crates.io with the first real CLI skeleton (phase 2), not a placeholder: crates.io frowns on squatting
+- [x] Publish `opencult` to npm
+- [x] Create the `@opencult` org on npmjs.com
+- [x] Claim `opencult` and `opencult-core` on crates.io with the real CLI
 - [ ] Agree on the charter (`01-charter.md`) and answer the open questions
 
 ## Phase 1: Spec + registry + catalog site
 - [x] Registry layout, validation CI and index publishing (GitHub Pages), Dokploy import script; first 5 compose listings (all `unreviewed`)
-- [ ] Publish `OpenCult/registry`; grow to 15–25 listings across kinds (web, compose, desktop, MCP); review data practices
+- [x] Publish `OpenCult/registry`
+- [ ] Grow to 15–25 listings across kinds (web, compose, desktop, MCP); review data practices
 - [x] JSON Schema for `opencult.toml` (generated from the Rust types) + CI validation
 - [ ] Static opencult.org catalog generated from `index.json`
 - **Done when:** someone can browse the catalog and follow an access method by hand.
@@ -23,8 +24,8 @@ The temptation is to build everything (app store, CLI, provider API, bounties, j
 - [x] Real `deploy` end to end in CI (Umami + Postgres, heartbeat, redeploy, teardown)
 - [ ] `opencult` CLI: `search`, `info`, `install`
 - [ ] `jwt` generator
-- [x] Release workflow: binaries for 5 platforms, GitHub release, crates.io / npm (launcher + `@opencult/cli-*`) / Homebrew when secrets exist
-- [ ] First tagged release (v0.1.0)
+- [x] Release workflow: binaries for 5 platforms, GitHub release, crates.io + npm via trusted publishing (npm with provenance), Homebrew tap
+- [x] First tagged releases (v0.1.0, v0.1.1: first fully automated)
 - [x] `opencult import dokploy` and `opencult index`
 
 ## Phase 3: Hosted tools + community

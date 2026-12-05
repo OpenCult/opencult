@@ -39,9 +39,10 @@ Each entry is one way to get the thing. A listing needs at least one.
 | `web` | `url`, `host` (`opencult` or a provider name) | website "Open" button |
 | `compose` | `file` (default `docker-compose.yml`) | `opencult deploy`, provider API |
 | `brew` / `winget` / `flatpak` / `apt` / `fdroid` | `package`, optional `cask = true` | `opencult install` |
-| `download` | `url` per `os`/`arch` | app + website |
+| `download` | `[[access.assets]]` with `os`, `url`, optional `arch` and `label` (when the file name doesn't say what it is) | app + website |
 | `npx` / `uvx` / `cargo` | `package` | CLIs, MCP servers |
 | `mcp` | `command` or `url`, `transport` | MCP listings: generates client config |
+| `skill` | `repo` (https git URL), optional `path` to the folder holding `SKILL.md` | agent skills: website shows the clone command |
 
 ### Hosted instances (proposed, not in the schema yet)
 

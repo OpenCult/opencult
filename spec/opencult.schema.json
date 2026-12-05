@@ -234,6 +234,32 @@
             "type"
           ],
           "type": "object"
+        },
+        {
+          "description": "An agent skill: a git repository holding a SKILL.md, at its root or in `path`.",
+          "properties": {
+            "path": {
+              "default": null,
+              "description": "Folder inside the repository that holds SKILL.md, when it isn't the root.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "repo": {
+              "description": "https URL of the git repository.",
+              "type": "string"
+            },
+            "type": {
+              "const": "skill",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "repo"
+          ],
+          "type": "object"
         }
       ]
     },
@@ -350,6 +376,14 @@
       "properties": {
         "arch": {
           "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "label": {
+          "default": null,
+          "description": "What the file is, when the file name doesn't say (e.g. \"Debian and Ubuntu (.deb)\").",
           "type": [
             "string",
             "null"

@@ -1,8 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
+import BrandIcon from '../../components/BrandIcon.astro';
 import CopyCommand from '../../components/CopyCommand.astro';
 import { Status } from '../../components/Status';
-import { getAllListings, href, link, POSTURE, REGISTRY_REPO, type Listing } from '../../lib/registry';
+import { getAllListings, href, link, POSTURE, REGISTRY_REPO, type Access, type Listing } from '../../lib/registry';
 
 export async function getStaticPaths() {
   const listings = await getAllListings();
@@ -15,6 +16,51 @@ const manifest = `${REGISTRY_REPO}/tree/main/listings/${l.path}`;
 const report = `${REGISTRY_REPO}/issues/new?title=${encodeURIComponent(`${l.name}: `)}`;
 const hasCompose = l.access.some((a) => a.type === 'compose');
 const hosted = l.access.filter((a) => a.type === 'web' && link(a.url));
+// Install commands, one per package manager, skill or MCP entry. Order follows the manifest.
+function installCommand(a: Access): { icon: string; label: string; command: string } | null {
+  const c = withLabel(a);
+  return c && { icon: a.type, ...c };
+}
+function withLabel(a: Access): { label: string; command: string } | null {
+  const p = a.package;
+  switch (a.type) {
+    case 'npx': return p ? { label: 'npx', command: `npx ${p}` } : null;
+    case 'uvx': return p ? { label: 'uv', command: `uvx ${p}` } : null;
+    case 'cargo': return p ? { label: 'Cargo', command: `cargo install ${p}` } : null;
+    case 'brew': return p ? { label: 'Homebrew', command: `brew install ${a.cask ? '--cask ' : ''}${p}` } : null;
+    case 'winget': return p ? { label: 'winget', command: `winget install --id ${p}` } : null;
+    case 'flatpak': return p ? { label: 'Flatpak', command: `flatpak install flathub ${p}` } : null;
+    case 'apt': return p ? { label: 'apt', command: `sudo apt install ${p}` } : null;
+    case 'skill': {
+      if (!link(a.repo)) return null;
+      const name = (a.path || a.repo!).replace(/\.git$/, '').split('/').filter(Boolean).pop();
+      const command = a.path
+        ? `git clone --depth 1 ${a.repo} /tmp/${name}\ncp -r /tmp/${name}/${a.path} ~/.claude/skills/${name}`
+        : `git clone ${a.repo} ~/.claude/skills/${name}`;
+      return { label: 'Agent skill', command };
+    }
+    case 'mcp': {
+      const server = a.url
+        ? { type: 'http', url: a.url }
+        : a.command
+          ? { command: a.command.split(' ')[0], args: a.command.split(' ').slice(1) }
+          : null;
+      return server ? { label: 'MCP client config', command: JSON.stringify({ mcpServers: { [l.id]: server } }, null, 2) } : null;
+    }
+    default: return null;
+  }
+}
+const commands = l.access.map(installCommand).filter((c) => c !== null);
+const hasSkill = l.access.some((a) => a.type === 'skill');
+const OS_NAMES: Record<string, string> = { macos: 'macOS', windows: 'Windows', linux: 'Linux', android: 'Android', ios: 'iOS' };
+const fileName = (u: string) => decodeURIComponent(new URL(u).pathname.split('/').pop() || u);
+const assets = l.access.flatMap((a) => (a.type === 'download' ? (a.assets ?? []) : []))
+  .concat(l.access.flatMap((a) => (a.type === 'fdroid' && a.package ? [{ os: 'android', url: `https://f-droid.org/packages/${a.package}/`, label: 'F-Droid', icon: 'fdroid' }] : [])))
+  .filter((x) => link(x.url));
+const downloads = Object.keys(OS_NAMES)
+  .map((os) => ({ os, name: OS_NAMES[os], files: assets.filter((x) => x.os === os) }))
+  .filter((g) => g.files.length);
+const installable = commands.length > 0 || downloads.length > 0;
 const deploy = `git clone https://github.com/OpenCult/registry\ncd registry\nnpx opencult deploy listings/${l.path}`;
 // Long names step down a size so a single long word (changedetection.io) fits a 320px screen.
 const len = [...l.name].length;
@@ -22,7 +68,8 @@ const h1Size = len <= 10 ? 'text-[44px] sm:text-[66px]' : len <= 16 ? 'text-[33p
 const facts: [string, string][] = [
   ['License', l.license],
   ['Cost', l.charter.cost === 'free' ? 'Free' : l.charter.cost],
-  ...(hosted.length ? [] : [['Hosted', 'None yet'] as [string, string]]),
+  // Only for listings you'd run on a server: a desktop app or CLI has no hosted version to wait for.
+  ...(hosted.length || installable ? [] : [['Hosted', 'None yet'] as [string, string]]),
   ...(l.categories.length ? [[l.categories.length === 1 ? 'Category' : 'Categories', l.categories.join(', ')] as [string, string]] : []),
   ...(l.alternative_to.length ? [['Instead of', l.alternative_to.join(', ')] as [string, string]] : []),
   ...(l.requires.length ? [['Comes with', l.requires.join(', ')] as [string, string]] : []),
@@ -56,7 +103,42 @@ const links = [
           </section>
         )}
 
-        <section class={hosted.length ? 'mt-12' : 'mt-14'}>
+        {installable && (
+          <section class={hosted.length ? 'mt-12' : 'mt-14'}>
+            <h2 class="font-mono text-[22px]">Install</h2>
+            {commands.map((c) => (
+              <div class="mt-5 max-w-2xl">
+                <p class="flex items-center gap-2 font-mono text-[11px] uppercase text-muted-foreground"><BrandIcon name={c.icon} class="size-3.5" />{c.label}</p>
+                <div class="mt-2"><CopyCommand command={c.command} /></div>
+              </div>
+            ))}
+            {hasSkill && (
+              <p class="mt-3 max-w-[60ch] text-[15px] text-muted-foreground">Claude Code reads skills from ~/.claude/skills. Other agents have their own skills folder.</p>
+            )}
+            {downloads.length > 0 && (
+              <dl class="mt-6 max-w-2xl divide-y divide-foreground border-y border-foreground text-[15px]">
+                {downloads.map((g) => (
+                  <div class="grid gap-1 py-3 sm:grid-cols-[110px_minmax(0,1fr)] sm:gap-3">
+                    <dt class="flex h-11 items-center gap-2 font-mono text-[11px] uppercase text-muted-foreground"><BrandIcon name={g.os} class="size-3.5" />{g.name}</dt>
+                    <dd>
+                      <ul>
+                        {g.files.map((f) => (
+                          <li>
+                            <a class="mr-2 inline-flex min-h-11 items-center gap-2 underline underline-offset-4 [overflow-wrap:anywhere]" href={f.url}>{'icon' in f && <BrandIcon name={f.icon as string} class="size-3.5" />}{f.label ?? fileName(f.url)}</a>
+                            {f.arch && <span class="font-mono text-[11px] uppercase text-muted-foreground">{f.arch}</span>}
+                          </li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </section>
+        )}
+
+        {(hasCompose || !installable) && (
+        <section class={hosted.length || installable ? 'mt-12' : 'mt-14'}>
           <h2 class="font-mono text-[22px]">Run it yourself</h2>
           {hasCompose ? (
             <>
@@ -70,6 +152,7 @@ const links = [
             <p class="mt-3 text-[15px] text-muted-foreground">No self-hosting recipe yet.</p>
           )}
         </section>
+        )}
       </div>
 
       <aside id="status" class="h-fit scroll-mt-8 border border-foreground">

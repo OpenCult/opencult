@@ -17,8 +17,22 @@ export interface Listing {
   alternative_to: string[];
   requires: string[];
   questions: number;
-  access: { type: string; file?: string; url?: string; host?: string }[];
+  access: Access[];
   charter: { cost: string; data: DataPosture; notes?: string };
+}
+
+export interface Access {
+  type: string;
+  file?: string;
+  url?: string;
+  host?: string;
+  package?: string;
+  cask?: boolean;
+  command?: string;
+  transport?: string;
+  repo?: string;
+  path?: string;
+  assets?: { os: string; arch?: string; url: string; label?: string }[];
 }
 
 interface Index { schema: string; listings: Listing[] }

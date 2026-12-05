@@ -322,6 +322,23 @@ fn check_access(a: &Access, p: &str, d: &mut Vec<Diagnostic>) {
                 ));
             }
         }
+        Access::Skill { repo, path } => {
+            if !repo.starts_with("https://") {
+                d.push(Diagnostic::error(
+                    format!("{p}.repo"),
+                    "repo must start with https://",
+                ));
+            }
+            if path
+                .as_deref()
+                .is_some_and(|s| s.starts_with('/') || s.split('/').any(|c| c == ".."))
+            {
+                d.push(Diagnostic::error(
+                    format!("{p}.path"),
+                    "path must be relative to the repository root",
+                ));
+            }
+        }
     }
 }
 
@@ -813,6 +830,20 @@ type = "compose"
                 .any(|x| x.is_error() && x.to_string().contains("under 40")),
             "{d:?}"
         );
+    }
+
+    #[test]
+    fn skills_need_an_https_repo_and_a_relative_path() {
+        let ok = "\n[[access]]\ntype = \"skill\"\nrepo = \"https://github.com/a/b\"\npath = \"skills/b\"\n";
+        assert!(errors(ok).is_empty(), "{:?}", errors(ok));
+
+        let e = errors("\n[[access]]\ntype = \"skill\"\nrepo = \"git@github.com:a/b\"\n");
+        assert!(has(&e, "repo must start with https://"), "{e:?}");
+
+        let e = errors(
+            "\n[[access]]\ntype = \"skill\"\nrepo = \"https://github.com/a/b\"\npath = \"../x\"\n",
+        );
+        assert!(has(&e, "relative to the repository root"), "{e:?}");
     }
 
     #[test]

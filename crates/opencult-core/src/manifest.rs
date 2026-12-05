@@ -144,6 +144,14 @@ pub enum Access {
         #[serde(default)]
         transport: Option<McpTransport>,
     },
+    /// An agent skill: a git repository holding a SKILL.md, at its root or in `path`.
+    Skill {
+        /// https URL of the git repository.
+        repo: String,
+        /// Folder inside the repository that holds SKILL.md, when it isn't the root.
+        #[serde(default)]
+        path: Option<String>,
+    },
 }
 
 fn default_compose_file() -> String {
@@ -157,6 +165,9 @@ pub struct DownloadAsset {
     #[serde(default)]
     pub arch: Option<String>,
     pub url: String,
+    /// What the file is, when the file name doesn't say (e.g. "Debian and Ubuntu (.deb)").
+    #[serde(default)]
+    pub label: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]

@@ -23,6 +23,8 @@ Every listing declares a data posture, shown as a badge:
 
 Anything that collects data without saying so, or with telemetry on by default and no off switch, doesn't get a listing.
 
+**Operational data.** A hosted tool may count requests per IP address to limit how much each person uses and to stop abuse. It may also keep error logs, as long as they don't contain your files. This data stays with whoever runs the service and is deleted on a schedule that the listing states. A listing that keeps it is `disclosed`. Analytics, session recording and ads are not operational data. A tool may only use them after you agree.
+
 **Hosted instances** (an MCP URL, a browser tool, an API that OpenCult or a third party runs for anyone to use) also declare what they keep: `stateless`, `ephemeral` with a retention period, or `persistent`. We prefer stateless and ephemeral instances, and a hosted instance may not keep more than it declares. See "Hosted instances" in the template spec.
 
 ## 3. Open source

@@ -1,6 +1,21 @@
-# OpenCult
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/assets/logo/lockup-white.svg">
+    <img src="brand/assets/logo/lockup.svg" alt="OpenCult" width="304" height="64">
+  </picture>
+</h1>
 
-**Free tools. Actually free.** — [opencult.org](https://opencult.org) · [github.com/OpenCult](https://github.com/OpenCult)
+**Free tools, actually free.** [opencult.org](https://opencult.org) · [github.com/OpenCult](https://github.com/OpenCult)
+
+## Install the CLI
+
+```sh
+npx opencult                         # run it without installing
+brew install opencult/tap/opencult   # macOS and Linux
+cargo install opencult               # from source
+```
+
+Or download a binary for macOS, Linux or Windows from [releases](https://github.com/OpenCult/opencult/releases).
 
 OpenCult is a catalog, installer and deploy standard for open source software that is free to use — not freemium, not "free trial", not "free if we can sell your data".
 
@@ -22,7 +37,8 @@ A listing can be anything people use:
 - [`docs/04-roadmap.md`](docs/04-roadmap.md): build order, and what we're putting off on purpose
 - [`docs/05-open-questions.md`](docs/05-open-questions.md): decisions still to make
 - [`spec/examples/`](spec/examples/): example manifests
-- [`packages/npm/`](packages/npm/): the `opencult` npm package (name reservation; later the CLI distribution)
+- [`packages/npm/`](packages/npm/): the `opencult` npm launcher (installs the right binary for your platform)
+- [`brand/`](brand/): brand strategy, voice and the skull identity ([system sheet](brand/system.html))
 
 ## Repository layout
 

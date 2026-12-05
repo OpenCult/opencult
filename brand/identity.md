@@ -16,6 +16,14 @@ OpenCult's identity is one bit: black ink, white paper, square dots. It is plain
   - `../skull-terminal.txt`: the bone skull in half-block characters, for the CLI.
 - **Rules**: never stretch it; no gradients, shadows or outlines; keep at least 1 skull-width of empty space around it; don't redraw the dots by hand (regenerate instead); no crossbones.
 
+## Files
+- **Lockups**: `assets/logo/lockup.svg` and `lockup-white.svg`, the solid skull plus wordmark on one 76×16 pixel grid. The wordmark is outlined from Departure Mono glyphs, so it doesn't need the font installed.
+- **Wordmark alone**: `wordmark.svg` and `wordmark-white.svg`.
+- **Icons**: `favicon.svg` (switches to white in dark mode), `favicon.ico` (exact 16, 32 and 48 px), `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png`.
+- **GitHub**: `avatar.png` (500×500, for the org); `assets/social-card.png` (1280×640, for the repo's social preview and og:image; source: `social-card.html`).
+- **CLI**: the bare `opencult` command and `opencult --help` print `crates/opencult/src/skull.txt`.
+- **Ink rule**: the brand uses pure #000 on purpose (it's a one-bit system). Linters that flag pure black can ignore it here.
+
 ## Wordmark
 `opencult` in lowercase, set in Departure Mono, sitting to the right of the solid skull. The gap between them equals the width of the skull's eye. In running text the name is written OpenCult.
 
@@ -37,4 +45,3 @@ Every listing shows its review status. The "keeps" line appears only once someon
 
 ## Open
 - Juice's terms on ownership of generated output: not found (checked 2026-12-05). The final mark doesn't use the generated image, but confirm this before registering a trademark.
-- Wordmark as outlined SVG paths (it currently needs the font installed), favicon PNGs, social card, GitHub avatar, CLI integration.

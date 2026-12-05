@@ -9,7 +9,7 @@ jobs:
   rust:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
@@ -23,3 +23,38 @@ jobs:
         run: |
           cargo run -q -- schema > /tmp/schema.json
           diff -u spec/opencult.schema.json /tmp/schema.json
+
+  e2e:
+    name: Deploy Umami with Docker
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_DIR: ${{ runner.temp }}/umami
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build -p opencult
+      - name: Deploy
+        run: ./target/debug/opencult deploy spec/examples/umami --yes --dir "$DEPLOY_DIR"
+      - name: Umami answers on its local port
+        run: |
+          url=$(jq -r '.urls[0]' "$DEPLOY_DIR/.opencult/deployment.json")
+          echo "Umami at $url"
+          for i in $(seq 1 30); do
+            if curl -fsS "$url/api/heartbeat"; then echo; exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - name: Redeploy keeps the same secrets and port
+        run: |
+          before=$(sha256sum "$DEPLOY_DIR/.env" "$DEPLOY_DIR/.opencult/state.json")
+          ./target/debug/opencult deploy spec/examples/umami --yes --dir "$DEPLOY_DIR"
+          after=$(sha256sum "$DEPLOY_DIR/.env" "$DEPLOY_DIR/.opencult/state.json")
+          [ "$before" = "$after" ]
+      - name: Logs on failure
+        if: failure()
+        working-directory: ${{ env.DEPLOY_DIR }}
+        run: docker compose -p opencult-umami -f docker-compose.yml -f compose.opencult.yml logs --tail 200 || true
+      - name: Tear down
+        if: always()
+        run: ./target/debug/opencult down "$DEPLOY_DIR" --volumes || true

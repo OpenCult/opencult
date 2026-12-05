@@ -1,5 +1,6 @@
 mod deploy;
 mod host;
+mod import;
 mod plan;
 
 use std::fs;
@@ -7,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
-use opencult_core::manifest::Access;
+use opencult_core::manifest::{Access, Engine, Listing};
 use opencult_core::{Diagnostic, MANIFEST_FILE, Manifest};
 use serde::Serialize;
 
@@ -38,6 +39,16 @@ enum Command {
     Deploy(deploy::DeployArgs),
     /// Stop a local deployment
     Down(deploy::DownArgs),
+    /// Build the catalog index (JSON) from a directory of listings
+    Index {
+        #[arg(default_value = ".")]
+        dir: PathBuf,
+        /// Write to this file instead of stdout
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
+    /// Convert a template from another format into an OpenCult listing
+    Import(import::ImportArgs),
     /// Print the JSON Schema for opencult.toml
     Schema,
 }
@@ -48,6 +59,8 @@ fn main() -> ExitCode {
         Command::Plan(args) => plan::run(args),
         Command::Deploy(args) => deploy::run(args),
         Command::Down(args) => deploy::run_down(args),
+        Command::Index { dir, out } => index(&dir, out.as_deref()),
+        Command::Import(args) => import::run(args),
         Command::Schema => {
             println!(
                 "{}",
@@ -86,7 +99,7 @@ fn validate(paths: &[PathBuf], json: bool) -> ExitCode {
             });
         }
         for file in files {
-            reports.push(check_file(&file));
+            reports.push(check_file(&file).0);
         }
     }
 
@@ -112,15 +125,93 @@ fn validate(paths: &[PathBuf], json: bool) -> ExitCode {
     }
 }
 
-fn check_file(file: &Path) -> Report {
+/// One catalog entry: the listing's metadata plus how to get it.
+#[derive(Serialize)]
+struct IndexEntry {
+    /// Directory of the listing, relative to the registry root.
+    path: String,
+    #[serde(flatten)]
+    listing: Listing,
+    access: Vec<Access>,
+    questions: usize,
+    requires: Vec<Engine>,
+}
+
+fn index(dir: &Path, out: Option<&Path>) -> ExitCode {
+    let mut files = Vec::new();
+    if let Err(e) = collect(dir, &mut files) {
+        eprintln!("error: {e}");
+        return ExitCode::FAILURE;
+    }
+    let mut entries: Vec<IndexEntry> = Vec::new();
+    let mut failed = false;
+    for file in &files {
+        let (report, manifest) = check_file(file);
+        let Some(m) = manifest.filter(|_| report.valid) else {
+            failed = true;
+            eprintln!("✗ {}", file.display());
+            for d in report.diagnostics.iter().filter(|d| d.is_error()) {
+                eprintln!("    {d}");
+            }
+            continue;
+        };
+        let rel = file
+            .parent()
+            .and_then(|p| p.strip_prefix(dir).ok())
+            .unwrap_or(Path::new(""));
+        let path = rel
+            .components()
+            .map(|c| c.as_os_str().to_string_lossy().into_owned())
+            .collect::<Vec<_>>()
+            .join("/");
+        entries.push(IndexEntry {
+            path,
+            questions: m.questions.len(),
+            requires: m.requires.values().map(|r| r.engine).collect(),
+            listing: m.listing,
+            access: m.access,
+        });
+    }
+    entries.sort_by(|a, b| a.listing.id.cmp(&b.listing.id));
+    for pair in entries.windows(2) {
+        if pair[0].listing.id == pair[1].listing.id {
+            eprintln!(
+                "error: duplicate listing id `{}` ({} and {})",
+                pair[0].listing.id, pair[0].path, pair[1].path
+            );
+            failed = true;
+        }
+    }
+    if failed {
+        return ExitCode::FAILURE;
+    }
+    let json = serde_json::to_string_pretty(
+        &serde_json::json!({ "schema": "opencult/index/v0", "listings": entries }),
+    )
+    .expect("index serializes");
+    match out {
+        Some(path) => {
+            if let Err(e) = fs::write(path, json + "\n") {
+                eprintln!("error: {}: {e}", path.display());
+                return ExitCode::FAILURE;
+            }
+            eprintln!("Wrote {} listings to {}", entries.len(), path.display());
+        }
+        None => println!("{json}"),
+    }
+    ExitCode::SUCCESS
+}
+
+fn check_file(file: &Path) -> (Report, Option<Manifest>) {
     let src = match fs::read_to_string(file) {
         Ok(s) => s,
         Err(e) => {
-            return Report {
+            let report = Report {
                 file: file.into(),
                 valid: false,
                 diagnostics: vec![Diagnostic::error("", e.to_string())],
             };
+            return (report, None);
         }
     };
     let (manifest, mut diagnostics) = opencult_core::check(&src);
@@ -128,11 +219,14 @@ fn check_file(file: &Path) -> Report {
         diagnostics.extend(file_checks(m, file));
     }
     let valid = !diagnostics.iter().any(Diagnostic::is_error);
-    Report {
-        file: file.into(),
-        valid,
-        diagnostics,
-    }
+    (
+        Report {
+            file: file.into(),
+            valid,
+            diagnostics,
+        },
+        manifest,
+    )
 }
 
 /// Checks that need the filesystem, so they live here rather than in core (which also runs as WASM).

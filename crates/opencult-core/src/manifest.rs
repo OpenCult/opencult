@@ -85,6 +85,8 @@ pub enum DataPosture {
     OptIn,
     /// Collects only what it needs to run, says exactly what, never sells or shares it.
     Disclosed,
+    /// Not yet reviewed against the charter (e.g. freshly imported). Shown as "unreviewed".
+    Unreviewed,
 }
 
 /// One way to get or use a listing.

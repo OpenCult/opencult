@@ -7,7 +7,9 @@ use toml::Value;
 use crate::SCHEMA_VERSION;
 use crate::condition::Condition;
 use crate::diagnostics::Diagnostic;
-use crate::manifest::{Access, Listing, Manifest, Question, QuestionKind, Requirement};
+use crate::manifest::{
+    Access, DataPosture, Listing, Manifest, Question, QuestionKind, Requirement,
+};
 use crate::template::{self, GENERATORS, Ref};
 
 /// Where a string lives, which decides what it may reference.
@@ -149,6 +151,18 @@ fn check_listing(l: &Listing, d: &mut Vec<Diagnostic>) {
         d.push(Diagnostic::error(
             "listing.source",
             "source must be an https:// URL to the source code",
+        ));
+    }
+    if l.license.trim() == "NOASSERTION" {
+        d.push(Diagnostic::warning(
+            "listing.license",
+            "license is unknown (NOASSERTION); set the SPDX id before this is listed",
+        ));
+    }
+    if l.charter.data == DataPosture::Unreviewed {
+        d.push(Diagnostic::warning(
+            "listing.charter.data",
+            "not yet reviewed against the charter; it will be shown as unreviewed",
         ));
     }
     if l.categories.is_empty() {

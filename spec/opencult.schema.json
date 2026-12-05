@@ -306,6 +306,11 @@
           "const": "disclosed",
           "description": "Collects only what it needs to run, says exactly what, never sells or shares it.",
           "type": "string"
+        },
+        {
+          "const": "unreviewed",
+          "description": "Not yet reviewed against the charter (e.g. freshly imported). Shown as \"unreviewed\".",
+          "type": "string"
         }
       ]
     },

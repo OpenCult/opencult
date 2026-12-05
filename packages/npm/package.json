@@ -1,7 +1,7 @@
 {
   "name": "opencult",
-  "version": "0.0.1",
-  "description": "OpenCult CLI: discover, install and deploy free, open source tools. (Early placeholder; the real CLI is coming.)",
+  "version": "0.1.0",
+  "description": "OpenCult CLI: discover, install and deploy free, open source tools.",
   "keywords": [
     "opencult",
     "open-source",
@@ -9,7 +9,7 @@
     "self-hosted",
     "deploy",
     "cli",
-    "mcp"
+    "docker-compose"
   ],
   "homepage": "https://opencult.org",
   "repository": {
@@ -30,5 +30,12 @@
   ],
   "engines": {
     "node": ">=18"
+  },
+  "optionalDependencies": {
+    "@opencult/cli-darwin-arm64": "0.1.0",
+    "@opencult/cli-darwin-x64": "0.1.0",
+    "@opencult/cli-linux-arm64": "0.1.0",
+    "@opencult/cli-linux-x64": "0.1.0",
+    "@opencult/cli-win32-x64": "0.1.0"
   }
 }

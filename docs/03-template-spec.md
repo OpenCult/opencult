@@ -213,7 +213,7 @@ A generator produces a value at deploy time. It can be used anywhere a string is
 | `${int:MIN-MAX}` | random integer in range | `${int:20000-29999}` |
 | `${port}` | a free port on the target | `${port}` |
 | `${timestamp}` | deploy time, ISO 8601 | |
-| `${jwt:SECRET:PAYLOAD}` | a signed JWT (Dokploy-compatible) | Supabase-style anon keys |
+| `${jwt:SECRET:PAYLOAD}` | an HS256 JWT (Dokploy-compatible). SECRET and PAYLOAD name `[env]` entries (or are literal); PAYLOAD is a JSON object, and `iat`/`exp` (ten years) are added if missing | Supabase-style anon keys |
 | `${domain}` | the primary domain the target assigns | `umami-x7.provider.app` |
 
 Dokploy helper names (`hash`, `randomPort`, `timestamps`, `timestampms`, `email`, `username`) are accepted when importing Dokploy blueprints and rewritten to the equivalents above.

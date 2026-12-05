@@ -23,7 +23,7 @@ The temptation is to build everything (app store, CLI, provider API, bounties, j
 - [x] `opencult deploy` (local): compose + `.env` + dependency services via a Compose override, `docker compose up --wait`; `opencult down`
 - [x] Real `deploy` end to end in CI (Umami + Postgres, heartbeat, redeploy, teardown)
 - [x] `opencult` CLI: `search`, `info`, `install`; `deploy`/`plan` by listing id; listing files published next to `index.json`
-- [ ] `jwt` generator
+- [x] `jwt` generator
 - [x] Release workflow: binaries for 5 platforms, GitHub release, crates.io + npm via trusted publishing (npm with provenance), Homebrew tap
 - [x] First tagged releases (v0.1.0, v0.1.1: first fully automated)
 - [x] `opencult import dokploy` and `opencult index`

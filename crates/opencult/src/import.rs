@@ -258,10 +258,9 @@ impl Rewriter {
                 }
                 "${timestamp}".into()
             }
-            ("jwt", _) => {
-                self.notes.insert("uses ${jwt:…}, which opencult can't generate yet; deploying will fail until it can".into());
-                format!("${{{inner}}}")
-            }
+            // Dokploy's [variables] become [env] entries with the same names, so SECRET and PAYLOAD still resolve.
+            ("jwt", Some(a)) if a.contains(':') => format!("${{{inner}}}"),
+            ("jwt", _) => "${hex:64}".into(),
             _ => {
                 self.notes
                     .insert(format!("unknown helper `${{{inner}}}` left as is"));

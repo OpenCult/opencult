@@ -643,6 +643,24 @@ impl Resolver<'_> {
                     None if whole => return Ok(Expanded { text: None, secret }),
                     None => return Err(format!("`${{env.{k}}}` has no value")),
                 },
+                Ref::Generator(Generator::Jwt {
+                    secret: secret_name,
+                    payload: payload_name,
+                }) => {
+                    secret = true;
+                    let gkey = format!("{key}#{n}");
+                    let v = match self.prev.generated.get(&gkey) {
+                        Some(v) => v.clone(),
+                        None => {
+                            let key_value = self.env_or_literal(&secret_name, stack)?;
+                            let claims = self.env_or_literal(&payload_name, stack)?;
+                            let now = generate::unix_seconds(&self.host.now())?;
+                            generate::jwt(&key_value, &claims, now)?
+                        }
+                    };
+                    self.generated.insert(gkey, v.clone());
+                    v
+                }
                 Ref::Generator(g) => {
                     secret |= g.is_secret();
                     if matches!(g, Generator::Domain) {
@@ -670,6 +688,16 @@ impl Resolver<'_> {
             text: Some(out),
             secret,
         })
+    }
+
+    /// An [env] entry's value when `name` is one, otherwise `name` itself (as Dokploy's `jwt` does).
+    fn env_or_literal(&mut self, name: &str, stack: &mut Vec<String>) -> Result<String, String> {
+        if !self.m.env.contains_key(name) && !self.inputs.env_overrides.contains_key(name) {
+            return Ok(name.to_string());
+        }
+        self.env_value(name, stack)?
+            .map(|v| v.value)
+            .ok_or_else(|| format!("`{name}` has no value for ${{jwt:…}}"))
     }
 
     fn env_value(&mut self, k: &str, stack: &mut Vec<String>) -> Result<Option<EnvVar>, String> {

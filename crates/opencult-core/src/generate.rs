@@ -31,8 +31,74 @@ pub fn run(g: &Generator, host: &mut dyn Host) -> Result<String, String> {
         Generator::Domain => host
             .primary_domain()
             .ok_or("this target has no domain for `${domain}`; pass one with --domain or ask with a `domain` question")?,
-        Generator::Jwt { .. } => return Err("`jwt` isn't supported yet".into()),
+        // Needs other values (its secret and payload), so the resolver signs it with `jwt`.
+        Generator::Jwt { .. } => return Err("`jwt` is resolved with its secret and payload".into()),
     })
+}
+
+/// An HS256 JWT, compatible with Dokploy's `${jwt:SECRET:PAYLOAD}`: `payload` is a JSON object;
+/// `iat` (now) and `exp` (ten years on) are added when it doesn't set them.
+pub fn jwt(secret: &str, payload: &str, now_unix: i64) -> Result<String, String> {
+    let mut claims: serde_json::Map<String, serde_json::Value> = match payload.trim() {
+        "" => serde_json::Map::new(),
+        p => {
+            serde_json::from_str(p).map_err(|e| format!("jwt payload isn't a JSON object: {e}"))?
+        }
+    };
+    claims.entry("iat").or_insert(now_unix.into());
+    claims
+        .entry("exp")
+        .or_insert((now_unix + 10 * 365 * 86_400).into());
+    let header = base64url(br#"{"alg":"HS256","typ":"JWT"}"#);
+    let body = base64url(
+        serde_json::to_string(&claims)
+            .expect("claims serialize")
+            .as_bytes(),
+    );
+    Ok(format!(
+        "{header}.{body}.{}",
+        hs256(secret, &format!("{header}.{body}"))
+    ))
+}
+
+fn hs256(secret: &str, signing_input: &str) -> String {
+    use hmac::{Hmac, Mac};
+    let mut mac =
+        Hmac::<sha2::Sha256>::new_from_slice(secret.as_bytes()).expect("HMAC takes any key length");
+    mac.update(signing_input.as_bytes());
+    base64url(&mac.finalize().into_bytes())
+}
+
+fn base64url(data: &[u8]) -> String {
+    base64(data)
+        .trim_end_matches('=')
+        .replace('+', "-")
+        .replace('/', "_")
+}
+
+/// Seconds since the Unix epoch for an ISO 8601 UTC time such as `2026-01-01T00:00:00Z` (what [`Host::now`] returns).
+pub fn unix_seconds(iso: &str) -> Result<i64, String> {
+    let bad = || format!("not an ISO 8601 UTC time: {iso}");
+    let num = |r: std::ops::Range<usize>| {
+        iso.get(r)
+            .and_then(|s| s.parse::<i64>().ok())
+            .ok_or_else(bad)
+    };
+    let (y, m, d, hh, mm, ss) = (
+        num(0..4)?,
+        num(5..7)?,
+        num(8..10)?,
+        num(11..13)?,
+        num(14..16)?,
+        num(17..19)?,
+    );
+    // Days from civil (Howard Hinnant's algorithm).
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let doy = (153 * (if m > 2 { m - 3 } else { m + 9 }) + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    Ok((era * 146_097 + doe - 719_468) * 86_400 + hh * 3600 + mm * 60 + ss)
 }
 
 fn bytes(host: &mut dyn Host, n: usize) -> Vec<u8> {
@@ -174,6 +240,27 @@ mod tests {
             let n = int(&mut h, 5, 7);
             assert!((5..=7).contains(&n));
         }
+    }
+
+    #[test]
+    fn hs256_matches_the_jwt_io_example() {
+        let input = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ";
+        assert_eq!(
+            hs256("your-256-bit-secret", input),
+            "SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+        );
+    }
+
+    #[test]
+    fn jwt_fills_in_iat_and_exp() {
+        let t = jwt("s", r#"{"role":"anon","iss":"supabase"}"#, 1_700_000_000).unwrap();
+        let body = t.split('.').nth(1).unwrap();
+        assert_eq!(
+            body,
+            base64url(br#"{"exp":2015360000,"iat":1700000000,"iss":"supabase","role":"anon"}"#)
+        );
+        assert!(jwt("s", "not json", 0).is_err());
+        assert_eq!(unix_seconds("2026-01-01T00:00:00Z").unwrap(), 1_767_225_600);
     }
 
     #[test]

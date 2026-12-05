@@ -1,7 +1,10 @@
 mod deploy;
+mod discover;
 mod host;
 mod import;
+mod install;
 mod plan;
+mod registry;
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -24,12 +27,21 @@ const SKULL: &str = include_str!("skull.txt");
     arg_required_else_help = true
 )]
 struct Cli {
+    /// The catalog to read: an index.json URL, or a local index.json or directory holding one
+    #[arg(long, global = true, env = "OPENCULT_REGISTRY", value_name = "URL")]
+    registry: Option<String>,
     #[command(subcommand)]
     command: Command,
 }
 
 #[derive(Subcommand)]
 enum Command {
+    /// Find listings in the catalog by name, kind or category
+    Search(discover::SearchArgs),
+    /// Show one listing: what it is, its license and data posture, and how to get it
+    Info(discover::InfoArgs),
+    /// Install a listing on this machine with the best method it has here (Homebrew, winget, npm, …)
+    Install(install::InstallArgs),
     /// Check opencult.toml manifests: a file, a listing directory, or a whole registry
     Validate {
         #[arg(default_value = ".")]
@@ -59,7 +71,12 @@ enum Command {
 }
 
 fn main() -> ExitCode {
-    match Cli::parse().command {
+    let cli = Cli::parse();
+    registry::set(cli.registry);
+    match cli.command {
+        Command::Search(args) => discover::search(args),
+        Command::Info(args) => discover::info(args),
+        Command::Install(args) => install::run(args),
         Command::Validate { paths, json } => validate(&paths, json),
         Command::Plan(args) => plan::run(args),
         Command::Deploy(args) => deploy::run(args),
@@ -140,6 +157,9 @@ struct IndexEntry {
     access: Vec<Access>,
     questions: usize,
     requires: Vec<Engine>,
+    /// Every file in the listing directory, relative to it. Published next to the index, so a
+    /// client can fetch `<index dir>/<path>/<file>`.
+    files: Vec<String>,
 }
 
 fn index(dir: &Path, out: Option<&Path>) -> ExitCode {
@@ -169,7 +189,13 @@ fn index(dir: &Path, out: Option<&Path>) -> ExitCode {
             .map(|c| c.as_os_str().to_string_lossy().into_owned())
             .collect::<Vec<_>>()
             .join("/");
+        let mut files = Vec::new();
+        if let Some(listing_dir) = file.parent() {
+            list_files(listing_dir, listing_dir, &mut files);
+        }
+        files.sort();
         entries.push(IndexEntry {
+            files,
             path,
             questions: m.questions.len(),
             requires: m.requires.values().map(|r| r.engine).collect(),
@@ -205,6 +231,29 @@ fn index(dir: &Path, out: Option<&Path>) -> ExitCode {
         None => println!("{json}"),
     }
     ExitCode::SUCCESS
+}
+
+/// Files under `dir`, relative to `root`, with forward slashes. Skips dotfiles.
+fn list_files(root: &Path, dir: &Path, out: &mut Vec<String>) {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.filter_map(Result::ok) {
+        let p = entry.path();
+        if entry.file_name().to_string_lossy().starts_with('.') {
+            continue;
+        }
+        if p.is_dir() {
+            list_files(root, &p, out);
+        } else if let Ok(rel) = p.strip_prefix(root) {
+            out.push(
+                rel.components()
+                    .map(|c| c.as_os_str().to_string_lossy().into_owned())
+                    .collect::<Vec<_>>()
+                    .join("/"),
+            );
+        }
+    }
 }
 
 fn check_file(file: &Path) -> (Report, Option<Manifest>) {

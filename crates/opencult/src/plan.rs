@@ -36,7 +36,7 @@ pub struct AnswerArgs {
 
 #[derive(Args)]
 pub struct PlanArgs {
-    /// A manifest file or listing directory
+    /// A listing id (fetched from the registry), a manifest file or a listing directory
     #[arg(default_value = ".")]
     manifest: PathBuf,
     #[command(flatten)]
@@ -168,8 +168,17 @@ pub fn gather(
     }
 }
 
-/// Load and validate a manifest (a file, or a directory containing opencult.toml).
+/// Load and validate a manifest: a file, a directory containing opencult.toml, or a listing id,
+/// which is fetched from the registry when no such path exists here.
 pub fn load_manifest(path: &Path) -> Result<(Manifest, PathBuf), String> {
+    let fetched;
+    let path = match path.to_str() {
+        Some(s) if !path.exists() && crate::registry::looks_like_id(s) => {
+            fetched = crate::registry::fetch_listing(s)?;
+            fetched.as_path()
+        }
+        _ => path,
+    };
     let file = if path.is_dir() {
         path.join(MANIFEST_FILE)
     } else {

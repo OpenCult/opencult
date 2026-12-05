@@ -18,7 +18,7 @@ export interface Listing {
   requires: string[];
   questions: number;
   access: Access[];
-  charter: { cost: string; data: DataPosture; notes?: string };
+  charter: { cost: string; data: DataPosture; open_core?: boolean; notes?: string };
 }
 
 export interface Access {

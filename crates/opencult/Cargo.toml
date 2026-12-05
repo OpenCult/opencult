@@ -21,3 +21,4 @@ serde_json.workspace = true
 toml.workspace = true
 getrandom = "0.4"
 rpassword = "7"
+ureq = "3"

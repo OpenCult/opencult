@@ -28,7 +28,7 @@ const META_DIR: &str = ".opencult";
 
 #[derive(Args)]
 pub struct DeployArgs {
-    /// A manifest file or listing directory
+    /// A listing id (fetched from the registry), a manifest file or a listing directory
     #[arg(default_value = ".")]
     manifest: PathBuf,
     #[command(flatten)]

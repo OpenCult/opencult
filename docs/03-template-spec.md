@@ -25,6 +25,7 @@ alternative_to = ["Google Analytics"]
 
 [listing.charter]
 cost = "free"                      # free | free-fair-use
+open_core = false                  # true: free version complete, extras sold separately (badge)
 data = "no-data"                   # no-data | opt-in | disclosed
 ```
 

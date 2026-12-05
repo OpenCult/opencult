@@ -17,6 +17,13 @@ cargo install opencult               # from source
 
 Or download a binary for macOS, Linux or Windows from [releases](https://github.com/OpenCult/opencult/releases).
 
+```sh
+opencult search analytics            # find listings (--kind mcp|app|cli|skill|self-host|online)
+opencult info umami                  # what it is, license, data posture, how to get it
+opencult install hushboard           # apps and CLIs: uses Homebrew, winget, Flatpak, npm, uv or Cargo
+opencult deploy umami                # self-host with Docker Compose; asks its questions first
+```
+
 OpenCult is a catalog, installer and deploy standard for open source software that is free to use — not freemium, not "free trial", not "free if we can sell your data".
 
 A listing can be anything people use:

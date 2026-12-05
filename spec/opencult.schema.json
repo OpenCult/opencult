@@ -302,6 +302,10 @@
             "string",
             "null"
           ]
+        },
+        "open_core": {
+          "description": "The free version is complete for individuals and small teams; extras (SSO, audit logs, ...)\nare sold separately. Shown as an \"open core\" badge.",
+          "type": "boolean"
         }
       },
       "required": [

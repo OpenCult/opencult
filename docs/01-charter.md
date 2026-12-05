@@ -8,7 +8,8 @@ A listing qualifies only if the thing we point you to is fully usable at no cost
 
 - **Allowed:** free and open source software; free hosted instances (run by OpenCult or a third party) with no paid tier on that instance; free APIs/MCPs with fair-use rate limits that apply to everyone.
 - **Not allowed:** freemium ("upgrade to unlock"), free trials, credit-card-required signups, features gated behind a paid plan *on the offering we list*.
-- **Nuance: projects that also sell something.** Plenty of good OSS sells a hosted cloud (Umami, Plausible, Cal.com). That's fine: we list the free self-hosted version, not the paid cloud. What's *not* fine is a self-hosted version crippled so you buy the paid one. See open question Q2 on open-core.
+- **Nuance: projects that also sell something.** Plenty of good OSS sells a hosted cloud (Umami, Plausible, Cal.com). That's fine: we list the free self-hosted version, not the paid cloud. What's *not* fine is a self-hosted version crippled so you buy the paid one.
+- **Open core.** A project whose free version is complete for individuals and small teams, with extras such as SSO or audit logs sold separately, is listed with an `open core` badge (`open_core = true` under `[listing.charter]`). If core features are paywalled, it isn't listed.
 
 ## 2. Your data stays yours
 
@@ -26,8 +27,10 @@ Anything that collects data without saying so, or with telemetry on by default a
 
 ## 3. Open source
 
-Self-hostable and installable listings must have source under an OSI-approved license. (Whether hosted-only free tools must also be OSS is open question Q1.)
+Every listing must have source under an OSI-approved license, hosted-only tools included. It's what makes "free" verifiable: if a host disappears or starts charging, anyone can run it themselves.
 
 ## 4. Verifiable
 
 Claims in a manifest (`license`, `data`, `cost`) are checked at review and can be challenged by anyone through an issue. A listing that breaks the charter later (adds a paywall, turns on tracking) gets flagged, then removed.
+
+The same goes for free hosts, whether OpenCult runs them or a third party does. The community checks a host's "free" claim, and a host that starts charging, limiting some users, or keeping more than it declares is taken down.

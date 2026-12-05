@@ -68,6 +68,7 @@ const h1Size = len <= 10 ? 'text-[44px] sm:text-[66px]' : len <= 16 ? 'text-[33p
 const facts: [string, string][] = [
   ['License', l.license],
   ['Cost', l.charter.cost === 'free' ? 'Free' : l.charter.cost],
+  ...(l.charter.open_core ? [['Model', 'Open core: the free version is complete; some extras are paid'] as [string, string]] : []),
   // Only for listings you'd run on a server: a desktop app or CLI has no hosted version to wait for.
   ...(hosted.length || installable ? [] : [['Hosted', 'None yet'] as [string, string]]),
   ...(l.categories.length ? [[l.categories.length === 1 ? 'Category' : 'Categories', l.categories.join(', ')] as [string, string]] : []),

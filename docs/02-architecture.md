@@ -50,6 +50,17 @@ listings/
 
 CI on every PR: schema validation, charter checks (license detection, link checks), compose lint, and a build of `index.json` that the CLI, app and website consume. Hosting `index.json` on a CDN (or GitHub Pages) means the catalog itself costs nothing to serve.
 
+The published registry is plain files, readable by anyone over HTTP:
+
+```
+https://opencult.github.io/registry/
+  index.json                 every listing: metadata, access, and `files` (its file list)
+  umami/opencult.toml        each listing's files, at <index dir>/<path>/<file>
+  umami/docker-compose.yml
+```
+
+The CLI reads it this way (`opencult search`, `info`, `install`, and `deploy <id>`, which fetches the files), and so can anyone else. `--registry` or `OPENCULT_REGISTRY` points the CLI at another copy, such as a mirror or a local checkout.
+
 ### 2. `opencult-core` (Rust)
 
 The only place manifest logic lives. It:
@@ -111,16 +122,19 @@ Keeping the app a thin client means one implementation to test, and the CLI stay
 - Reviews and comments (ours), **feature requests and bug reports mapped to the upstream project's GitHub issues/PRs** (theirs: we link and mirror status, we don't fork the conversation)
 - Profiles and contributions (phase 5)
 
-### 6. Provider deploy API
+### 6. Providers
 
-The pitch to cloud providers: implement one spec, get the whole catalog as one-click deploys.
+The pitch to cloud providers: read one registry, get the whole catalog as one-click deploys.
 
-Two integration levels:
+There's no OpenCult API to call. A provider reads the published registry (`index.json` and each listing's files, see §1) the same way the CLI does, and keeps everything else in its own flow.
 
-1. **Plan consumer** (easy): the provider accepts a `DeployPlan` JSON (already resolved, provider-neutral) and maps it onto their primitives. `https://provider.example/deploy?plan=https://opencult.org/api/plan/<token>`
-2. **Manifest consumer** (full): the provider embeds `opencult-core` (Rust or WASM), renders the questions in their own UI, and resolves locally, so they can offer their managed Postgres when a template declares a database requirement.
+**Integrating.** A provider gives us one endpoint that takes the registry URL and a listing id:
 
-Level 2 is where "use an existing database vs provision one" gets good: the template declares the requirement, the provider supplies the database, core binds the URL into env.
+```
+https://provider.example/deploy?registry=https://opencult.github.io/registry/index.json&listing=umami
+```
+
+The website links "Deploy on <provider>" to it. From there it's the provider's flow: it fetches the listing's files, asks the listing's questions in its own UI, and deploys. To resolve answers exactly like `opencult deploy` does, it can embed `opencult-core` (Rust or WASM) and let a template's `[requires.postgres]` bind to its managed Postgres.
 
 Export adapters (Dokploy template, Coolify, plain compose + `.env`) come almost for free once `DeployPlan` exists.
 

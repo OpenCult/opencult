@@ -63,6 +63,10 @@ pub struct Listing {
 pub struct Charter {
     pub cost: Cost,
     pub data: DataPosture,
+    /// The free version is complete for individuals and small teams; extras (SSO, audit logs, ...)
+    /// are sold separately. Shown as an "open core" badge.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub open_core: bool,
     #[serde(default)]
     pub notes: Option<String>,
 }

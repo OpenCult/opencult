@@ -6,14 +6,14 @@ The temptation is to build everything (app store, CLI, provider API, bounties, j
 - [x] Publish `opencult` to npm
 - [x] Create the `@opencult` org on npmjs.com
 - [x] Claim `opencult` and `opencult-core` on crates.io with the real CLI
-- [ ] Agree on the charter (`01-charter.md`) and answer the open questions
+- [x] Agree on the charter (`01-charter.md`) and answer the open questions (Q6, bounty funding, waits for phase 5)
 
 ## Phase 1: Spec + registry + catalog site
 - [x] Registry layout, validation CI and index publishing (GitHub Pages), Dokploy import script; first 5 compose listings (all `unreviewed`)
 - [x] Publish `OpenCult/registry`
-- [ ] Grow to 15–25 listings across kinds (web, compose, desktop, MCP); review data practices
+- [x] Grow to 15–25 listings across kinds (web, compose, desktop, MCP); review data practices of the hand-written ones
 - [x] JSON Schema for `opencult.toml` (generated from the Rust types) + CI validation
-- [ ] Static opencult.org catalog generated from `index.json`
+- [x] Static opencult.org catalog generated from `index.json`
 - **Done when:** someone can browse the catalog and follow an access method by hand.
 
 ## Phase 2: Core + CLI
@@ -22,7 +22,7 @@ The temptation is to build everything (app store, CLI, provider API, bounties, j
 - [x] `opencult` CLI: `validate`, `schema`, `plan` (interactive or `--yes`, `--set`, `--answers`, `--state`)
 - [x] `opencult deploy` (local): compose + `.env` + dependency services via a Compose override, `docker compose up --wait`; `opencult down`
 - [x] Real `deploy` end to end in CI (Umami + Postgres, heartbeat, redeploy, teardown)
-- [ ] `opencult` CLI: `search`, `info`, `install`
+- [x] `opencult` CLI: `search`, `info`, `install`; `deploy`/`plan` by listing id; listing files published next to `index.json`
 - [ ] `jwt` generator
 - [x] Release workflow: binaries for 5 platforms, GitHub release, crates.io + npm via trusted publishing (npm with provenance), Homebrew tap
 - [x] First tagged releases (v0.1.0, v0.1.1: first fully automated)
@@ -36,7 +36,7 @@ The temptation is to build everything (app store, CLI, provider API, bounties, j
 ## Phase 4: App + providers
 - [ ] Tauri desktop app over `opencult --json`
 - [ ] Core → WASM; deploy wizard on the website
-- [ ] Provider spec v0 + one launch partner; Dokploy/Coolify exporters
+- [ ] Provider spec v0 (read the registry; providers give us a deploy endpoint) + one launch partner; Dokploy/Coolify exporters
 
 ## Phase 5: Contributors
 - [ ] Profiles from GitHub contribution data

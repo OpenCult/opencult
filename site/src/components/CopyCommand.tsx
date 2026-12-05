@@ -15,9 +15,9 @@ export function CopyCommand({ command, label = 'Copy' }: { command: string; labe
   }
   return (
     <div className="flex items-stretch border border-foreground">
-      <pre className="min-w-0 flex-1 overflow-x-auto px-4 py-3 font-mono text-[11px] leading-[22px] sm:text-[11px]">
+      <pre className="min-w-0 flex-1 whitespace-pre-wrap px-4 py-3 font-mono text-[11px] leading-[22px] [overflow-wrap:anywhere]">
         {command.split('\n').map((line, i) => (
-          <div key={i}>
+          <div key={i} className="pl-[2ch] -indent-[2ch]">
             <span className="select-none text-muted-foreground">$ </span>
             {line}
           </div>

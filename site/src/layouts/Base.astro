@@ -11,7 +11,7 @@ const card = new URL(href('social-card.png'), Astro.site);
 const nav = [
   { label: 'Catalog', href: href('/#catalog') },
   { label: 'Charter', href: href('/charter/') },
-  { label: 'GitHub', href: 'https://github.com/OpenCult' },
+  { label: 'GitHub', href: 'https://github.com/OpenCult', wide: true },
 ];
 ---
 <!doctype html>
@@ -42,7 +42,7 @@ const nav = [
         <a href={href('/')} class="shrink-0 text-foreground" aria-label="OpenCult home"><Lockup width={114} /></a>
         <nav aria-label="Main">
           <ul class="flex font-mono text-[11px] uppercase sm:gap-1">
-            {nav.map((n) => <li><a class="block px-2 py-2 sm:px-3 hover:bg-foreground hover:text-background focus-visible:bg-foreground focus-visible:text-background" href={n.href}>{n.label}</a></li>)}
+            {nav.map((n) => <li class={n.wide ? 'hidden min-[380px]:block' : undefined}><a class="block px-2 py-2 sm:px-3 hover:bg-foreground hover:text-background focus-visible:bg-foreground focus-visible:text-background" href={n.href}>{n.label}</a></li>)}
           </ul>
         </nav>
       </div>

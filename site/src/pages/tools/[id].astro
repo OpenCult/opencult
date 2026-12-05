@@ -15,10 +15,13 @@ const manifest = `${REGISTRY_REPO}/tree/main/listings/${l.path}`;
 const report = `${REGISTRY_REPO}/issues/new?title=${encodeURIComponent(`${l.name}: `)}`;
 const hasCompose = l.access.some((a) => a.type === 'compose');
 const deploy = `git clone https://github.com/OpenCult/registry\ncd registry\nnpx opencult deploy listings/${l.path}`;
+// Long names step down a size so a single long word (changedetection.io) fits a 320px screen.
+const len = [...l.name].length;
+const h1Size = len <= 10 ? 'text-[44px] sm:text-[66px]' : len <= 16 ? 'text-[33px] sm:text-[55px]' : len <= 24 ? 'text-[22px] sm:text-[44px]' : 'text-[22px] sm:text-[33px]';
 const facts: [string, string][] = [
   ['License', l.license],
   ['Cost', l.charter.cost === 'free' ? 'Free' : l.charter.cost],
-  ...(l.categories.length ? [['Category', l.categories.join(', ')] as [string, string]] : []),
+  ...(l.categories.length ? [[l.categories.length === 1 ? 'Category' : 'Categories', l.categories.join(', ')] as [string, string]] : []),
   ...(l.alternative_to.length ? [['Instead of', l.alternative_to.join(', ')] as [string, string]] : []),
   ...(l.requires.length ? [['Comes with', l.requires.join(', ')] as [string, string]] : []),
 ];
@@ -31,12 +34,12 @@ const links = [
 <Base title={l.name} description={`${l.name}: ${l.tagline}. ${posture.label}.`}>
   <div class="mx-auto max-w-6xl px-6 pt-12">
     <nav aria-label="Breadcrumb" class="font-mono text-[11px] uppercase text-muted-foreground">
-      <a class="hover:text-foreground hover:underline focus-visible:text-foreground focus-visible:underline" href={href('/#catalog')}>Catalog</a> / <span class="text-foreground" aria-current="page">{l.name}</span>
+      <a class="hover:text-foreground hover:underline focus-visible:text-foreground focus-visible:underline" href={href('/#catalog')}>Catalog</a> / <span class="inline-block max-w-[28ch] truncate align-bottom text-foreground" aria-current="page" title={l.name}>{l.name}</span>
     </nav>
 
     <div class="mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div class="min-w-0">
-        <h1 class="font-mono text-[44px] leading-none break-words sm:text-[66px]">{l.name}</h1>
+        <h1 class={`font-mono leading-tight [overflow-wrap:anywhere] ${h1Size}`}>{l.name}</h1>
         <p class="mt-6 max-w-[48ch] text-[20px] leading-snug">{l.tagline}</p>
         {l.description && <p class="mt-4 max-w-[60ch] text-[17px]">{l.description}</p>}
 

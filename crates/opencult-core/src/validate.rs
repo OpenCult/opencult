@@ -129,6 +129,20 @@ fn check_listing(l: &Listing, d: &mut Vec<Diagnostic>) {
     }
     if l.name.trim().is_empty() {
         d.push(Diagnostic::error("listing.name", "name must not be empty"));
+    } else if l.name.chars().count() > MAX_NAME {
+        d.push(Diagnostic::error(
+            "listing.name",
+            format!("keep the name under {MAX_NAME} characters; put the rest in the tagline"),
+        ));
+    }
+    if l.description
+        .as_ref()
+        .is_some_and(|s| s.chars().count() > MAX_DESCRIPTION)
+    {
+        d.push(Diagnostic::warning(
+            "listing.description",
+            format!("keep the description under {MAX_DESCRIPTION} characters; link to the project for more"),
+        ));
     }
     if l.tagline.trim().is_empty() {
         d.push(Diagnostic::error(
@@ -170,8 +184,82 @@ fn check_listing(l: &Listing, d: &mut Vec<Diagnostic>) {
             "listing.categories",
             "add at least one category so people can find it",
         ));
+    } else if l.categories.len() > MAX_CATEGORIES {
+        d.push(Diagnostic::error(
+            "listing.categories",
+            format!("use at most {MAX_CATEGORIES} categories"),
+        ));
+    }
+    for (i, c) in l.categories.iter().enumerate() {
+        let p = format!("listing.categories[{i}]");
+        if !is_kebab_id(c) || c.len() > MAX_CATEGORY_LEN {
+            d.push(Diagnostic::error(
+                p,
+                format!("`{c}` must be kebab-case and at most {MAX_CATEGORY_LEN} characters"),
+            ));
+        } else if !CATEGORIES.contains(&c.as_str()) {
+            d.push(Diagnostic::warning(
+                p,
+                format!("`{c}` isn't a known category; pick one from validate::CATEGORIES or propose adding it"),
+            ));
+        }
     }
 }
+
+const MAX_NAME: usize = 40;
+const MAX_DESCRIPTION: usize = 500;
+const MAX_CATEGORIES: usize = 4;
+const MAX_CATEGORY_LEN: usize = 24;
+
+/// The categories the catalog filters on. A short fixed list keeps the filter usable;
+/// unknown categories are a warning so a new area can be proposed in the same pull request.
+pub const CATEGORIES: &[&str] = &[
+    "ai",
+    "analytics",
+    "automation",
+    "backup",
+    "blogging",
+    "bookmarks",
+    "calendar",
+    "chat",
+    "cms",
+    "communication",
+    "databases",
+    "dev-tools",
+    "documents",
+    "drawing",
+    "e-commerce",
+    "email",
+    "feeds",
+    "file-sharing",
+    "finance",
+    "forms",
+    "games",
+    "git-hosting",
+    "health",
+    "home-automation",
+    "identity",
+    "knowledge-base",
+    "learning",
+    "maps",
+    "mcp",
+    "media",
+    "monitoring",
+    "music",
+    "networking",
+    "notes",
+    "office",
+    "passwords",
+    "photos",
+    "productivity",
+    "project-management",
+    "search",
+    "security",
+    "social",
+    "translation",
+    "video",
+    "wiki",
+];
 
 fn check_access(a: &Access, p: &str, d: &mut Vec<Diagnostic>) {
     match a {
@@ -681,6 +769,46 @@ type = "compose"
     #[test]
     fn base_is_valid() {
         assert!(errors("").is_empty());
+    }
+
+    #[test]
+    fn categories_are_bounded() {
+        let base = BASE.replace(
+            r#"categories = ["x"]"#,
+            r#"categories = ["a", "b", "c", "d", "e"]"#,
+        );
+        let (_, d) = crate::check(&base);
+        assert!(
+            d.iter()
+                .any(|x| x.is_error() && x.to_string().contains("at most 4")),
+            "{d:?}"
+        );
+
+        let base = BASE.replace(r#"categories = ["x"]"#, r#"categories = ["Self Hosted"]"#);
+        let (_, d) = crate::check(&base);
+        assert!(
+            d.iter()
+                .any(|x| x.is_error() && x.to_string().contains("kebab-case")),
+            "{d:?}"
+        );
+
+        let base = BASE.replace(r#"categories = ["x"]"#, r#"categories = ["analytics"]"#);
+        let (_, d) = crate::check(&base);
+        assert!(
+            !d.iter().any(|x| x.to_string().contains("category")),
+            "{d:?}"
+        );
+    }
+
+    #[test]
+    fn long_names_are_rejected() {
+        let base = BASE.replace(r#"name = "T""#, &format!(r#"name = "{}""#, "N".repeat(41)));
+        let (_, d) = crate::check(&base);
+        assert!(
+            d.iter()
+                .any(|x| x.is_error() && x.to_string().contains("under 40")),
+            "{d:?}"
+        );
     }
 
     #[test]

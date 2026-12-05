@@ -16,9 +16,9 @@ schema = "opencult/v0"
 
 [listing]
 id = "umami"                       # unique, kebab-case, = directory name
-name = "Umami"
+name = "Umami"                     # up to 40 characters
 tagline = "Simple, privacy-focused web analytics"
-categories = ["analytics"]
+categories = ["analytics"]         # 1 to 4, from validate::CATEGORIES
 license = "MIT"                    # SPDX id
 source = "https://github.com/umami-software/umami"
 alternative_to = ["Google Analytics"]
@@ -27,6 +27,8 @@ alternative_to = ["Google Analytics"]
 cost = "free"                      # free | free-fair-use
 data = "no-data"                   # no-data | opt-in | disclosed
 ```
+
+Limits keep listings readable everywhere they appear: `name` up to 40 characters (error), `tagline` up to 120 and `description` up to 500 (warnings), and 1 to 4 `categories`, each kebab-case and at most 24 characters (error). Categories come from a fixed list in `crates/opencult-core/src/validate.rs`; a new one is a warning, so it can be proposed in the same pull request that adds the listing.
 
 ## `[[access]]`
 

@@ -2,6 +2,7 @@ import { lazy, Suspense, useMemo, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Status } from '@/components/Status';
 import type { DataPosture } from '@/lib/registry';
+import { TAG, type Kind } from '@/lib/kinds';
 
 export interface CatalogItem {
   id: string;
@@ -12,6 +13,7 @@ export interface CatalogItem {
   alternative_to: string[];
   data: DataPosture;
   href: string;
+  kinds: Kind[];
 }
 
 /** Categories shown as buttons; the rest go in the "More" menu. */
@@ -50,7 +52,7 @@ export function Catalog({ items, suggestHref }: { items: CatalogItem[]; suggestH
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matches = items.filter((i) => {
     if (cat && !i.categories.includes(cat)) return false;
-    const hay = [i.name, i.tagline, i.license, ...i.categories, ...i.alternative_to].join(' ').toLowerCase();
+    const hay = [i.name, i.tagline, i.license, ...i.categories, ...i.alternative_to, ...i.kinds].join(' ').toLowerCase();
     return words.every((w) => hay.includes(w));
   });
   const shown = matches.slice(0, limit);
@@ -109,6 +111,9 @@ export function Catalog({ items, suggestHref }: { items: CatalogItem[]; suggestH
               return (
                 <li key={i.id} className="min-w-0 border-r border-b border-foreground">
                   <a href={i.href} className="group flex h-full flex-col gap-3 p-6 outline-none hover:bg-foreground hover:text-background focus-visible:bg-foreground focus-visible:text-background">
+                    {i.kinds.length > 0 && (
+                      <span className="font-mono text-[11px] uppercase opacity-75">{i.kinds.map((k) => TAG[k]).join(' · ')}</span>
+                    )}
                     <span className="line-clamp-2 font-mono text-[22px] leading-tight [overflow-wrap:anywhere]" title={i.name}>{i.name}</span>
                     <span className="text-[15px] leading-snug">{i.tagline}</span>
                     {i.alternative_to.length > 0 && (

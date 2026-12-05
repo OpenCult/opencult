@@ -1,0 +1,26 @@
+---
+// The first way to narrow the catalog: by what kind of thing it is. Each kind is its
+// own page, so these are links, and the current one is marked for screen readers.
+import { href, type Listing } from '../lib/registry';
+import { KINDS, kindsOf, type Kind } from '../lib/kinds';
+
+interface Props { listings: Listing[]; current?: Kind }
+const { listings, current } = Astro.props;
+const num = new Intl.NumberFormat('en');
+const counts = new Map<string, number>();
+for (const l of listings) for (const k of kindsOf(l.access, l.categories)) counts.set(k, (counts.get(k) ?? 0) + 1);
+const links = [
+  { label: 'All', href: href('/#catalog'), count: listings.length, active: !current },
+  ...KINDS.map((k) => ({ label: k.label, href: href(`/${k.path}/`), count: counts.get(k.id) ?? 0, active: current === k.id })),
+];
+// Joined into one strip, unlike the separate category chips below, so it reads as the main choice.
+const chip = '-mt-px -ml-px flex h-11 shrink-0 items-center gap-2 whitespace-nowrap border border-foreground px-3 font-mono text-[11px] uppercase hover:bg-foreground hover:text-background focus-visible:bg-foreground focus-visible:text-background aria-[current=page]:bg-foreground aria-[current=page]:text-background';
+---
+<!-- Phones scroll this row sideways so the catalog search stays on the first screen. -->
+<nav aria-label="Kinds of tools" class="-mx-6 overflow-x-auto px-6 sm:mx-0 sm:overflow-visible sm:px-0">
+  <ul class="flex pt-px pl-px sm:flex-wrap">
+    {links.map((k) => (
+      <li><a class={chip} href={k.href} aria-current={k.active ? 'page' : undefined}>{k.label}<span class="opacity-60">{num.format(k.count)}</span></a></li>
+    ))}
+  </ul>
+</nav>

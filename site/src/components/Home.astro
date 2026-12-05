@@ -2,15 +2,14 @@
 import Base from '../layouts/Base.astro';
 import Skull from './Skull.astro';
 import { Install } from './Install';
-import { Catalog, type CatalogItem } from './Catalog';
+import { Catalog } from './Catalog';
+import KindNav from './KindNav.astro';
 import { Status } from './Status';
 import { href, REGISTRY_REPO, type Listing } from '../lib/registry';
+import { toItem } from '../lib/items';
 
 const { listings } = Astro.props as { listings: Listing[] };
-const items: CatalogItem[] = listings.map((l) => ({
-  id: l.id, name: l.name, tagline: l.tagline, license: l.license, categories: l.categories,
-  alternative_to: l.alternative_to, data: l.charter.data, href: href(`/tools/${l.id}/`),
-}));
+const items = listings.map(toItem);
 const suggest = `${REGISTRY_REPO}/issues/new?title=${encodeURIComponent('Suggest a listing: ')}`;
 ---
 <Base>
@@ -27,7 +26,8 @@ const suggest = `${REGISTRY_REPO}/issues/new?title=${encodeURIComponent('Suggest
   <div class="border-t border-foreground"></div>
   <section id="catalog" class="mx-auto max-w-6xl scroll-mt-8 px-6 pt-12">
     <h2 class="mb-8 font-mono text-[33px] leading-none">Catalog</h2>
-    <Catalog client:load items={items} suggestHref={suggest} />
+    <KindNav listings={listings} />
+    <div class="mt-6"><Catalog client:load items={items} suggestHref={suggest} /></div>
   </section>
 
   <section id="checks" class="mx-auto max-w-6xl scroll-mt-8 px-6 pt-24">

@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import KindNav from '../components/KindNav.astro';
+import { Catalog } from '../components/Catalog';
+import { getAllListings, REGISTRY_REPO } from '../lib/registry';
+import { toItem } from '../lib/items';
+import { KINDS, kindsOf } from '../lib/kinds';
+
+export async function getStaticPaths() {
+  return KINDS.map((k) => ({ params: { kind: k.path }, props: { kind: k.id } }));
+}
+
+const { kind } = Astro.props as { kind: (typeof KINDS)[number]['id'] };
+const meta = KINDS.find((k) => k.id === kind)!;
+const listings = await getAllListings();
+const items = listings.filter((l) => kindsOf(l.access, l.categories).includes(kind)).map(toItem);
+const suggest = `${REGISTRY_REPO}/issues/new?title=${encodeURIComponent('Suggest a listing: ')}`;
+---
+<Base title={meta.label} description={`${meta.blurb} Free and open source, checked against the OpenCult charter.`}>
+  <section class="mx-auto max-w-6xl px-6 pt-12">
+    <h1 class="font-mono text-[33px] leading-none sm:text-[55px]">{meta.label}</h1>
+    <p class="mt-4 max-w-[60ch] text-[17px]">{meta.blurb}</p>
+    <div class="mt-8"><KindNav listings={listings} current={kind} /></div>
+    <div class="mt-8"><Catalog client:load items={items} suggestHref={suggest} /></div>
+  </section>
+</Base>

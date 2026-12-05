@@ -48,6 +48,8 @@ crates/opencult/        the `opencult` CLI
 spec/                   opencult.schema.json (generated) + example manifests
 docs/                   charter, architecture, spec, roadmap, open questions
 packages/npm/           the `opencult` npm package
+site/                   opencult.org (Astro + shadcn/ui), built from the registry index
+brand/                  brand strategy, voice and the skull identity
 ```
 
 ## Try it

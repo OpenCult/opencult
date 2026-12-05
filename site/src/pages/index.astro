@@ -1,0 +1,92 @@
+---
+import Base from '../layouts/Base.astro';
+import Skull from '../components/Skull.astro';
+import { Install } from '../components/Install';
+import { Catalog, type CatalogItem } from '../components/Catalog';
+import { Status } from '../components/Status';
+import { getIndex, href, REGISTRY_REPO } from '../lib/registry';
+
+const { listings } = await getIndex();
+const reviewed = listings.filter((l) => l.charter.data !== 'unreviewed').length;
+const items: CatalogItem[] = listings.map((l) => ({
+  id: l.id, name: l.name, tagline: l.tagline, license: l.license, categories: l.categories,
+  alternative_to: l.alternative_to, data: l.charter.data, href: href(`/tools/${l.id}/`),
+}));
+const suggest = `${REGISTRY_REPO}/issues/new?title=${encodeURIComponent('Suggest a listing: ')}`;
+---
+<Base>
+  <section class="mx-auto grid max-w-6xl items-center gap-12 px-6 pt-16 pb-20 md:grid-cols-[1fr_380px] md:pt-24">
+    <div class="min-w-0">
+      <h1 class="font-mono text-[33px] leading-[1.05] sm:text-[55px] lg:text-[77px]">Free tools, actually free.</h1>
+      <p class="mt-8 max-w-[34ch] text-[20px] leading-snug">
+        Open source tools you can use without paying, and without handing over your data. Install them, or run them yourself in one command.
+      </p>
+      <p class="mt-3 max-w-[44ch] text-[15px] text-muted-foreground">We check every claim, and say so when we haven't.</p>
+      <div class="mt-10"><Install client:load /></div>
+    </div>
+    <Skull class="mx-auto w-48 sm:w-72 md:w-full" />
+  </section>
+
+  <section class="border-y border-foreground">
+    <p class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-6 py-4 text-[15px]">
+      <span class="font-mono text-[11px] uppercase">Early days</span>
+      <span>{listings.length} listings so far, {reviewed === 0 ? 'none' : reviewed} reviewed yet. Every page says which.</span>
+      <a class="underline underline-offset-4" href="#checks">What we check</a>
+    </p>
+  </section>
+
+  <section id="catalog" class="mx-auto max-w-6xl scroll-mt-8 px-6 pt-16">
+    <h2 class="mb-8 font-mono text-[33px] leading-none">Catalog</h2>
+    <Catalog client:load items={items} suggestHref={suggest} />
+  </section>
+
+  <section id="checks" class="mx-auto max-w-6xl scroll-mt-8 px-6 pt-24">
+    <h2 class="font-mono text-[33px] leading-none">What we check</h2>
+    <p class="mt-4 max-w-[60ch] text-[17px]">A listing only claims what someone checked. The square tells you which.</p>
+    <dl class="mt-10 grid border-t border-l border-foreground md:grid-cols-3">
+      <div class="border-r border-b border-foreground p-6">
+        <dt class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wide"><span class="sq sq-checked" aria-hidden="true"></span>Checked</dt>
+        <dd class="mt-3 text-[15px]">Checked. Someone looked at the license, the cost and what it keeps, and the listing says what they found.</dd>
+      </div>
+      <div class="border-r border-b border-foreground p-6">
+        <dt><Status data="unreviewed" /></dt>
+        <dd class="mt-3 text-[15px]">We haven't checked what this keeps or sends home. The deploy recipe works; the verdict isn't in.</dd>
+      </div>
+      <div class="border-r border-b border-foreground p-6">
+        <dt class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wide"><span class="sq sq-keeps" aria-hidden="true"></span>Keeps data for a set time</dt>
+        <dd class="mt-3 text-[15px]">For free hosted instances: what it keeps and for how long, like uploads deleted after 24 hours.</dd>
+      </div>
+    </dl>
+    <p class="mt-6 text-[15px]">Free means no trial, no paid tier and no credit card. <a class="underline underline-offset-4" href={href('/charter/')}>Read the charter</a>.</p>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-6 pt-24">
+    <h2 class="font-mono text-[33px] leading-none">Run it yourself</h2>
+    <p class="mt-4 max-w-[60ch] text-[17px]">
+      <code class="font-mono text-[15px]">opencult deploy</code> sets up the app, its database and its secrets with Docker Compose, then tells you where it's running.
+    </p>
+    <div class="mt-8 grid items-center gap-8 bg-foreground p-8 text-background md:grid-cols-[auto_minmax(0,1fr)]">
+      <pre class="hidden font-mono text-[11px] leading-[11px] sm:block" aria-hidden="true">{`      ▄▄▄████████▄▄▄
+   ▄▄████████████████▄▄
+  ██████████████████████
+ ████████████████████████
+██████████████████████████
+██████████████████████████
+████▀     ▀████▀     ▀████
+ ███       ████       ███
+ █████▄▄▄▄██  ██▄▄▄▄█████
+ ▀▀▀███████    ███████▀▀▀
+    ██████████████████
+    ▀█  ▄ ▄ ▄▄ ▄ ▄  █▀
+     █▄▄▄▄▄▄▄▄▄▄▄▄▄▄█
+     ████████████████
+      ▀████████████▀`}</pre>
+      <pre class="min-w-0 overflow-x-auto font-mono text-[11px] leading-[22px]"><span class="opacity-60">$</span> opencult deploy listings/umami --yes
+Wrote /home/you/.local/share/opencult/deployments/umami
+
+umami is running:
+  http://localhost:51234
+Stop it with: opencult down umami</pre>
+    </div>
+  </section>
+</Base>

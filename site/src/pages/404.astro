@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import Skull from '../components/Skull.astro';
+import { href } from '../lib/registry';
+---
+<Base title="Not found">
+  <div class="mx-auto flex max-w-6xl flex-col items-start gap-8 px-6 pt-20">
+    <Skull class="w-32" />
+    <h1 class="font-mono text-[44px] leading-none">Nothing here.</h1>
+    <p class="text-[17px]">That page doesn't exist. <a class="underline underline-offset-4" href={href('/#catalog')}>Back to the catalog</a>.</p>
+  </div>
+</Base>

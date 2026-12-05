@@ -1,0 +1,10 @@
+---
+import lockup from '../../../brand/assets/logo/lockup.svg?raw';
+interface Props { width?: number }
+const { width = 152 } = Astro.props;
+const svg = lockup
+  .replaceAll('fill="#000"', 'fill="currentColor"')
+  .replace('<svg ', `<svg role="img" aria-label="OpenCult" width="${width}" height="${(width * 16) / 76}" `)
+  .replace('<title>OpenCult</title>', '');
+---
+<span class="inline-block leading-none" set:html={svg} />

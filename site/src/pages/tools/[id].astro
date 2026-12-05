@@ -1,0 +1,87 @@
+---
+import Base from '../../layouts/Base.astro';
+import { CopyCommand } from '../../components/CopyCommand';
+import { Status } from '../../components/Status';
+import { getIndex, href, link, POSTURE, REGISTRY_REPO, type Listing } from '../../lib/registry';
+
+export async function getStaticPaths() {
+  const { listings } = await getIndex();
+  return listings.map((listing) => ({ params: { id: listing.id }, props: { listing } }));
+}
+
+const { listing: l } = Astro.props as { listing: Listing };
+const posture = POSTURE[l.charter.data];
+const manifest = `${REGISTRY_REPO}/tree/main/listings/${l.path}`;
+const report = `${REGISTRY_REPO}/issues/new?title=${encodeURIComponent(`${l.name}: `)}`;
+const hasCompose = l.access.some((a) => a.type === 'compose');
+const deploy = `git clone https://github.com/OpenCult/registry\ncd registry\nnpx opencult deploy listings/${l.path}`;
+const facts: [string, string][] = [
+  ['License', l.license],
+  ['Cost', l.charter.cost === 'free' ? 'Free' : l.charter.cost],
+  ...(l.categories.length ? [['Category', l.categories.join(', ')] as [string, string]] : []),
+  ...(l.alternative_to.length ? [['Instead of', l.alternative_to.join(', ')] as [string, string]] : []),
+  ...(l.requires.length ? [['Comes with', l.requires.join(', ')] as [string, string]] : []),
+];
+const links = [
+  { label: 'Source code', url: link(l.source) },
+  { label: 'Project homepage', url: link(l.homepage) },
+  { label: 'Manifest', url: manifest },
+].filter((x) => x.url);
+---
+<Base title={l.name} description={`${l.name}: ${l.tagline}. ${posture.label}. Run it yourself with one command.`}>
+  <div class="mx-auto max-w-6xl px-6 pt-12">
+    <nav aria-label="Breadcrumb" class="font-mono text-[11px] uppercase text-muted-foreground">
+      <a class="hover:text-foreground hover:underline focus-visible:text-foreground focus-visible:underline" href={href('/#catalog')}>Catalog</a> / <span class="text-foreground" aria-current="page">{l.name}</span>
+    </nav>
+
+    <div class="mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div class="min-w-0">
+        <h1 class="font-mono text-[44px] leading-none break-words sm:text-[66px]">{l.name}</h1>
+        <p class="mt-6 max-w-[48ch] text-[20px] leading-snug">{l.tagline}</p>
+        {l.description && <p class="mt-4 max-w-[60ch] text-[17px]">{l.description}</p>}
+
+        <section class="mt-14">
+          <h2 class="font-mono text-[22px]">Use it now</h2>
+          <p class="mt-3 text-[15px] text-muted-foreground">No free hosted instance yet.</p>
+        </section>
+
+        <section class="mt-12">
+          <h2 class="font-mono text-[22px]">Run it yourself</h2>
+          {hasCompose ? (
+            <>
+              <p class="mt-3 max-w-[60ch] text-[15px]">
+                Needs Docker with the compose plugin. Asks {l.questions} {l.questions === 1 ? 'question' : 'questions'}, generates the secrets, and starts it on this machine.
+              </p>
+              <div class="mt-5 max-w-2xl"><CopyCommand client:visible command={deploy} /></div>
+              <p class="mt-4 text-[15px] break-words text-muted-foreground">
+                To only see what it would set up, run <code class="font-mono text-[13px] text-foreground">npx opencult plan listings/{l.path}</code> instead.
+              </p>
+            </>
+          ) : (
+            <p class="mt-3 text-[15px] text-muted-foreground">No self-hosting recipe yet.</p>
+          )}
+        </section>
+      </div>
+
+      <aside class="h-fit border border-foreground">
+        <div class="border-b border-foreground p-5">
+          <Status data={l.charter.data} />
+          <p class="mt-3 text-[15px]">{posture.detail}</p>
+          {l.charter.notes && <p class="mt-3 text-[13px] text-muted-foreground">Reviewer notes: {l.charter.notes}</p>}
+        </div>
+        <dl class="divide-y divide-foreground text-[15px]">
+          {facts.map(([k, v]) => (
+            <div class="grid grid-cols-[110px_1fr] gap-3 px-5 py-3">
+              <dt class="font-mono text-[11px] uppercase leading-[22px] text-muted-foreground">{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <ul class="border-t border-foreground p-5 text-[15px]">
+          {links.map((x) => <li class="py-1"><a class="underline underline-offset-4" href={x.url}>{x.label}</a></li>)}
+          <li class="py-1"><a class="underline underline-offset-4" href={report}>Report a problem with this listing</a></li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</Base>

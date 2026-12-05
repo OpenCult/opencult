@@ -1,0 +1,11 @@
+---
+import halftone from '../../../brand/assets/logo/skull-halftone.svg?raw';
+import bone from '../../../brand/assets/logo/skull-bone.svg?raw';
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+const ink = (svg: string) => svg.replace('fill="#000"', 'fill="currentColor"').replace('<svg ', '<svg aria-hidden="true" width="100%" height="auto" ');
+---
+<div class={cls}>
+  <div class="skull-light" set:html={ink(halftone)} />
+  <div class="skull-dark" set:html={ink(bone)} />
+</div>

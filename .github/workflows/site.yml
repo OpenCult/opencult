@@ -1,0 +1,48 @@
+name: Site
+
+# Builds opencult.org from site/, reading the catalog from the registry's index.json.
+# The daily run picks up new registry listings.
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'brand/**', 'docs/01-charter.md', '.github/workflows/site.yml']
+  pull_request:
+    paths: ['site/**', 'brand/**', 'docs/01-charter.md', '.github/workflows/site.yml']
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install, build and upload
+        uses: withastro/action@v6
+        with:
+          path: ./site
+        env:
+          # Until opencult.org points at Pages: set the repo variables SITE=https://opencult.org and BASE=/ then.
+          SITE: ${{ vars.SITE || 'https://opencult.github.io' }}
+          BASE: ${{ vars.BASE || '/opencult' }}
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

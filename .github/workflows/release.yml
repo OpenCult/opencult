@@ -1,8 +1,8 @@
 name: Release
 
-# Push a tag like v0.1.0. Builds binaries for every platform and publishes a GitHub release.
-# Publishing to crates.io, npm and Homebrew runs only when the matching secret is set:
-#   CARGO_REGISTRY_TOKEN, NPM_TOKEN, HOMEBREW_TAP_TOKEN (a token that can push to OpenCult/homebrew-tap)
+# Push a tag like v0.1.0. Builds binaries for every platform, publishes a GitHub release, then
+# publishes to crates.io and npm (trusted publishing, no secrets) and updates the Homebrew tap
+# (needs the HOMEBREW_TAP_TOKEN secret: a fine-grained token with Contents: write on OpenCult/homebrew-tap).
 
 on:
   push:
@@ -69,18 +69,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
 
+  # crates.io and npm use trusted publishing: no stored tokens. Each package is configured to accept
+  # releases from this repository's release.yml, and GitHub's OIDC token proves the job's identity.
+
   crates:
     needs: release
     runs-on: ubuntu-latest
-    env:
-      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7
-        if: env.CARGO_REGISTRY_TOKEN != ''
       - uses: dtolnay/rust-toolchain@stable
-        if: env.CARGO_REGISTRY_TOKEN != ''
+      - uses: rust-lang/crates-io-auth-action@v1
+        id: auth
       - name: Publish to crates.io
-        if: env.CARGO_REGISTRY_TOKEN != ''
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
         run: |
           cargo publish --locked -p opencult-core
           cargo publish --locked -p opencult
@@ -91,29 +96,24 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    env:
-      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
       - uses: actions/checkout@v7
-        if: env.NODE_AUTH_TOKEN != ''
       - uses: actions/setup-node@v7
-        if: env.NODE_AUTH_TOKEN != ''
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
+      - name: Use an npm with trusted publishing (11.5.1+)
+        run: npm install -g npm@latest
       - uses: actions/download-artifact@v8
-        if: env.NODE_AUTH_TOKEN != ''
         with:
           path: dist
           pattern: opencult-*
           merge-multiple: true
-      - name: Publish to npm
-        if: env.NODE_AUTH_TOKEN != ''
+      - name: Publish to npm (platform packages first, then the launcher)
         run: |
           version="${GITHUB_REF_NAME#v}"
           node scripts/release.mjs npm dist "$version" npm-out
-          for dir in ./npm-out/platforms/*; do npm publish "$dir" --access public --provenance; done
-          npm publish ./npm-out/opencult --access public --provenance
+          for dir in ./npm-out/platforms/*; do npm publish "$dir" --access public; done
+          npm publish ./npm-out/opencult --access public
 
   homebrew:
     needs: release

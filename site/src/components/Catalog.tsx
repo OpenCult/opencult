@@ -61,7 +61,7 @@ export function Catalog({ items, suggestHref }: { items: CatalogItem[]; suggestH
     return (
       <div className="border border-dashed border-foreground p-8">
         <p className="text-[17px]">No listings yet.</p>
-        <p className="mt-2 text-[15px]"><a className="underline underline-offset-4" href={suggestHref} target="_blank" rel="noopener noreferrer">Suggest a tool<span className="sr-only"> (opens in a new tab)</span></a></p>
+        <p className="mt-2 text-[15px]"><a className="underline underline-offset-4" href={suggestHref} target="_blank" rel="noopener noreferrer">Suggest a tool</a></p>
       </div>
     );
   }
@@ -101,7 +101,7 @@ export function Catalog({ items, suggestHref }: { items: CatalogItem[]; suggestH
       {matches.length === 0 ? (
         <div className="mt-6 border border-dashed border-foreground p-8">
           <p className="text-[17px]">Nothing matches.</p>
-          <p className="mt-2 text-[15px]"><a className="underline underline-offset-4" href={suggestHref} target="_blank" rel="noopener noreferrer">Suggest a tool<span className="sr-only"> (opens in a new tab)</span></a></p>
+          <p className="mt-2 text-[15px]"><a className="underline underline-offset-4" href={suggestHref} target="_blank" rel="noopener noreferrer">Suggest a tool</a></p>
         </div>
       ) : (
         <>

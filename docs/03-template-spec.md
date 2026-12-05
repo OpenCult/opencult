@@ -41,6 +41,33 @@ Each entry is one way to get the thing. A listing needs at least one.
 | `npx` / `uvx` / `cargo` | `package` | CLIs, MCP servers |
 | `mcp` | `command` or `url`, `transport` | MCP listings: generates client config |
 
+### Hosted instances (proposed, not in the schema yet)
+
+Many listings are meant to be **used, not hosted**: an MCP server you connect to by URL, a browser tool you open, an API you call. OpenCult, or a third party, runs a public instance that anyone can use for free, so nobody has to deploy anything. Self-hosting stays available as another `[[access]]` entry.
+
+An access entry with a URL (`web`, `mcp`, and later `api`) gets an `instance` table that says who runs it and what it keeps:
+
+```toml
+[[access]]
+type = "mcp"
+url = "https://mcp.opencult.org/excalidraw"
+transport = "streamable-http"
+
+[access.instance]
+operator = "opencult"          # or the third party's name; "contact" for the operator's address
+state = "ephemeral"            # stateless | ephemeral | persistent
+retention = "24h"              # required for ephemeral: how long anything you send is kept
+limits = "60 requests/min per IP, same for everyone"
+auth = "none"                  # none | free-account
+status = "https://status.opencult.org"
+```
+
+- **`stateless`**: nothing is kept between requests. The default we aim for.
+- **`ephemeral`**: temporary state (a session, an uploaded file) deleted after `retention`.
+- **`persistent`**: keeps user data (accounts, saved documents). Needs a data posture other than `no-data` and a clear deletion path.
+
+The catalog shows a hosted instance first ("Use it now": open the URL, or copy the MCP client config), then install and deploy options. The charter rules apply to the instance itself: free for everyone on that instance, limits that apply to everyone equally, and no data kept beyond what `state` and `retention` say.
+
 ## `[[questions]]`
 
 ```toml

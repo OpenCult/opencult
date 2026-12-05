@@ -22,6 +22,8 @@ Every listing declares a data posture, shown as a badge:
 
 Anything that collects data without saying so, or with telemetry on by default and no off switch, doesn't get a listing.
 
+**Hosted instances** (an MCP URL, a browser tool, an API that OpenCult or a third party runs for anyone to use) also declare what they keep: `stateless`, `ephemeral` with a retention period, or `persistent`. We prefer stateless and ephemeral instances, and a hosted instance may not keep more than it declares. See "Hosted instances" in the template spec.
+
 ## 3. Open source
 
 Self-hostable and installable listings must have source under an OSI-approved license. (Whether hosted-only free tools must also be OSS is open question Q1.)

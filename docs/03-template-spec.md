@@ -155,6 +155,15 @@ env.DATABASE_URL = "${db.url}"           # postgresql://user:pass@host:5432/name
 
 Either way the app sees the same env vars. That's the point: **the template describes the need, not the solution.**
 
+**The questions core generates.** For `[requires.db]` with both modes allowed, the deployer is asked `db.mode` (select: provision / existing) and, only when they pick existing, `db.url` (treated as a secret). Answer them like any other question: `--set db.mode=existing --set db.url=postgres://…`, or in an answers file:
+
+```toml
+domain = "analytics.example.com"
+[db]
+mode = "existing"
+url = "postgresql://me:secret@10.0.0.5:5432/analytics"
+```
+
 The table key is the name used in references: `[requires.db]` → `${db.url}`, `[requires.cache]` with `engine = "redis"` → `${cache.url}`. Pick any snake_case name except `q`, `env` and generator names.
 
 ## Defaults and generators
@@ -250,17 +259,40 @@ Same meaning as Dokploy's `[config.env]`, `[[config.domains]]`, `[[config.mounts
 
 ## Output: `DeployPlan`
 
-Resolving a manifest + answers produces provider-neutral JSON, the contract between core and every deploy target:
+Resolving a manifest plus answers produces provider-neutral JSON, the contract between core and every deploy target. Real output of `opencult plan spec/examples/umami --set domain=analytics.example.com --yes`:
 
 ```json
 {
   "schema": "opencult/plan/v0",
   "listing": "umami",
-  "services": [{ "name": "umami", "image": "ghcr.io/umami-software/umami:3.4.1",
-                 "env": { "DATABASE_URL": { "secret": true, "value": "postgresql://..." } },
-                 "ports": [3000] }],
-  "dependencies": [{ "kind": "database", "engine": "postgres", "mode": "provision" }],
-  "domains": [{ "service": "umami", "port": 3000, "host": "analytics.example.com" }],
-  "volumes": [{ "service": "db", "name": "db-data", "path": "/var/lib/postgresql/data" }]
+  "compose": "docker-compose.yml",
+  "env": {
+    "APP_SECRET": { "value": "••••••", "secret": true },
+    "DATABASE_TYPE": { "value": "postgresql" },
+    "DATABASE_URL": { "value": "••••••", "secret": true }
+  },
+  "dependencies": [
+    {
+      "name": "db", "engine": "postgres", "version": ">=14", "mode": "provision",
+      "url": "postgresql://umami:••••••@db:5432/umami",
+      "host": "db", "port": 5432, "user": "umami", "password": "••••••", "database": "umami"
+    }
+  ],
+  "domains": [{ "service": "umami", "port": 3000, "host": "analytics.example.com", "path": null }],
+  "mounts": []
 }
 ```
+
+- **`env` is the compose file's `.env`.** The compose file reads `${DATABASE_URL}`; the target writes `env` next to it. Core never parses compose YAML, which keeps it small enough for WASM.
+- **`dependencies`** tells the target what to create. A provisioned database's host is the requirement's name (`db`), so the target adds a service with that name (a compose service locally, or a managed instance it points `db` at).
+- **Secrets are flagged**, and `redacted()` (the default when printing) masks them. `--show-secrets` prints them.
+
+## State
+
+Every resolve also returns a **state**: all answers plus every generated value. Feed it back on the next deploy and nothing is re-asked or regenerated. Generated values are keyed by where they appear (`env.APP_SECRET#0`, `requires.db.password`), so adding a new generator to a template doesn't disturb existing ones.
+
+The CLI stores it with `--state FILE` (permissions `0600`: it contains secrets). Providers keep it in their secret store.
+
+## Precedence, as implemented
+
+For each visible question, first match wins: explicit answer (`--set`, `--answers`, prompt) → deployer defaults (`~/.config/opencult/defaults.toml`; keys are question ids, and `email` also fills any `type = "email"` question) → previous deploy (state) → template `default`. Interactive mode asks every visible question and shows that value as the suggestion; `--yes` takes it silently and fails on required questions with nothing to fall back on.

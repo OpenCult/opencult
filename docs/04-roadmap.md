@@ -16,9 +16,12 @@ The temptation is to build everything (app store, CLI, provider API, bounties, j
 
 ## Phase 2: Core + CLI
 - [x] `opencult-core` crate: parse, validate, `when` conditions, question visibility, generator/reference syntax
-- [ ] `opencult-core`: answer resolution (precedence chain), generator execution, `DeployPlan`
-- [x] `opencult` CLI: `validate`, `schema`
-- [ ] `opencult` CLI: `search`, `info`, `install`, `deploy --target local` (docker compose), `plan --json`
+- [x] `opencult-core`: answer resolution (precedence chain), generators, dependency questions, state, `DeployPlan`
+- [x] `opencult` CLI: `validate`, `schema`, `plan` (interactive or `--yes`, `--set`, `--answers`, `--state`)
+- [x] `opencult deploy` (local): compose + `.env` + dependency services via a Compose override, `docker compose up --wait`; `opencult down`
+- [ ] Run a real `deploy` end to end in CI (needs a Docker daemon)
+- [ ] `opencult` CLI: `search`, `info`, `install`
+- [ ] `jwt` generator
 - [ ] Distribute: GitHub Releases, Homebrew tap, npm (`npx opencult`, binaries via optionalDependencies, like esbuild/biome)
 - [ ] Dokploy import script for existing blueprints
 

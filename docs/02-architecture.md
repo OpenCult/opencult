@@ -75,6 +75,24 @@ The CLI doesn't reimplement package managers. `install` maps an access method to
 
 Every command supports `--json`, which is the interface the desktop app uses.
 
+#### The local target (`opencult deploy`)
+
+Implemented. A deploy writes a directory (default `~/.local/share/opencult/deployments/<id>`):
+
+| File | What |
+|---|---|
+| listing files | the compose file and anything else in the listing directory |
+| `.env` | the plan's env plus dependency passwords (`0600`) |
+| `compose.opencult.yml` | an override: a service per provisioned dependency (official image, healthcheck, volume), `127.0.0.1` port mappings, `depends_on: service_healthy` |
+| `.opencult/state.json` | answers and generated values (`0600`), including the chosen local ports |
+| `.opencult/plan.json` | the plan with secrets redacted |
+
+Then it runs `docker compose -p opencult-<id> -f <compose> -f compose.opencult.yml up -d --wait`.
+
+Two design points:
+- **The template's compose file is never edited.** Dependencies are layered on with a Compose override, so the file a template author wrote is exactly what runs.
+- **State is saved before anything starts.** If the first start fails after Postgres initialized its volume, the next attempt must use the same password, so it's already on disk.
+
 ### 4. Desktop app (Tauri)
 
 Tauri, because the backend is Rust already. The app is a UI over the CLI:

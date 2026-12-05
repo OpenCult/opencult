@@ -175,7 +175,7 @@ pub enum McpTransport {
 }
 
 /// A typed prompt whose answer feeds env vars and other values.
-#[derive(Debug, Clone, Deserialize, Serialize, JsonSchema)]
+#[derive(Debug, Clone, Default, Deserialize, Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Question {
     /// snake_case id. Referenced as `${q.<id>}`.
@@ -215,9 +215,10 @@ pub struct Question {
     pub when_hidden: Option<toml::Value>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum QuestionKind {
+    #[default]
     Text,
     Secret,
     Toggle,

@@ -6,7 +6,9 @@
 pub mod condition;
 pub mod diagnostics;
 pub mod flow;
+pub mod generate;
 pub mod manifest;
+pub mod resolve;
 pub mod template;
 pub mod validate;
 

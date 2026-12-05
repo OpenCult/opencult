@@ -39,6 +39,10 @@ packages/npm/           the `opencult` npm package
 ```sh
 cargo run -- validate spec/examples      # check manifests (a file, a listing dir, or a whole registry)
 cargo run -- schema                      # print the JSON Schema for opencult.toml
+cargo run -- plan spec/examples/umami    # ask the questions, print the deploy plan
+cargo run -- plan spec/examples/umami --set domain=a.example.com --state umami.state.json --yes
+cargo run -- deploy spec/examples/umami  # run it locally with Docker Compose (add --dry-run to only write files)
+cargo run -- down umami                  # stop it (data kept; --volumes deletes it)
 cargo test
 ```
 

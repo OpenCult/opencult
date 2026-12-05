@@ -1,3 +1,7 @@
+mod deploy;
+mod host;
+mod plan;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -28,6 +32,12 @@ enum Command {
         #[arg(long)]
         json: bool,
     },
+    /// Ask a listing's questions and print the resolved deploy plan
+    Plan(plan::PlanArgs),
+    /// Deploy a listing on this machine with Docker Compose
+    Deploy(deploy::DeployArgs),
+    /// Stop a local deployment
+    Down(deploy::DownArgs),
     /// Print the JSON Schema for opencult.toml
     Schema,
 }
@@ -35,6 +45,9 @@ enum Command {
 fn main() -> ExitCode {
     match Cli::parse().command {
         Command::Validate { paths, json } => validate(&paths, json),
+        Command::Plan(args) => plan::run(args),
+        Command::Deploy(args) => deploy::run(args),
+        Command::Down(args) => deploy::run_down(args),
         Command::Schema => {
             println!(
                 "{}",

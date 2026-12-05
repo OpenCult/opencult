@@ -31,7 +31,8 @@ The temptation is to build everything (app store, CLI, provider API, bounties, j
 ## Phase 3: Hosted tools + community
 - [ ] Host browser tools on tools.opencult.org
 - [ ] Run a few free hosted instances (on infra you already have, e.g. Dokploy VPS)
-- [ ] Reviews/comments; feature requests linked to upstream GitHub issues
+- [ ] Reviews/comments (GitHub login)
+- [x] Feature requests and bug reports linked to the upstream project's issue tracker (GitHub, GitLab, Codeberg)
 
 ## Phase 4: App + providers
 - [ ] Tauri desktop app over `opencult --json`

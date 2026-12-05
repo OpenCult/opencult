@@ -80,6 +80,16 @@ const links = [
   { label: 'Project homepage', url: link(l.homepage) },
   { label: 'Manifest', url: manifest },
 ].filter((x) => x.url);
+// Feature requests and bugs belong to the project, so they go to its own tracker (GitHub, GitLab, Codeberg).
+const repo = link(l.source)?.match(/^https:\/\/(github\.com|gitlab\.com|codeberg\.org)\/[^/]+\/[^/#?]+/)?.[0].replace(/\.git$/, '');
+const issuesBase = repo && (repo.includes('gitlab.com') ? `${repo}/-/issues` : `${repo}/issues`);
+const upstream = issuesBase
+  ? [
+      { label: 'Request a feature', url: `${issuesBase}/new?title=${encodeURIComponent('Feature request: ')}` },
+      { label: 'Report a bug', url: `${issuesBase}/new` },
+      { label: 'Open issues', url: issuesBase },
+    ]
+  : [];
 ---
 <Base title={l.name} description={`${l.name}: ${l.tagline}. ${posture.label}.`}>
   <div class="mx-auto max-w-6xl px-6 pt-12">
@@ -170,6 +180,14 @@ const links = [
             </div>
           ))}
         </dl>
+        {upstream.length > 0 && (
+          <div class="border-t border-foreground p-5 text-[15px]">
+            <p class="font-mono text-[11px] uppercase text-muted-foreground">With {l.name}'s developers</p>
+            <ul class="mt-1">
+              {upstream.map((x) => <li><a class="inline-flex min-h-11 items-center underline underline-offset-4" href={x.url} {...EXTERNAL}>{x.label}</a></li>)}
+            </ul>
+          </div>
+        )}
         <ul class="border-t border-foreground p-5 text-[15px]">
           {links.map((x) => <li><a class="inline-flex min-h-11 items-center underline underline-offset-4" href={x.url} {...EXTERNAL}>{x.label}</a></li>)}
           <li><a class="inline-flex min-h-11 items-center underline underline-offset-4" href={report} {...EXTERNAL}>Report a problem with this listing</a></li>
